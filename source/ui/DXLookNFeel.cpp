@@ -452,12 +452,6 @@ void DXLookNFeel::drawLinearSlider(Graphics& g, int x, int y, int width, int hei
     g.fillRect(thumb.getCentreX() - 1.0f, thumb.getY() + 2.0f, 2.0f, thumb.getHeight() - 4.0f);
 }
 
-
-    int p = sliderPos - minSliderPos;
-    p -= 2;
-    g.drawImage(imageSlider, p, 0, 26, 26, 0, 0, 52, 52);
-}
-
 void DXLookNFeel::positionComboBoxText(ComboBox& box, Label& label) {
     ComboBox *src = &box;
 
