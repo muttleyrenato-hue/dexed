@@ -275,69 +275,183 @@ Typeface::Ptr DXLookNFeel::getTypefaceForFont(const Font &font) {
     return LookAndFeel_V4::getTypefaceForFont(font);
 }
 
-void DXLookNFeel::drawRotarySlider( Graphics &g, int x, int y, int width, int height, float sliderPosProportional,
-     float rotaryStartAngle, float rotaryEndAngle,  Slider &slider ) {
-     if ( imageKnob.isNull() ) {
-         LookAndFeel_V4::drawRotarySlider(g, x, y, width, height, sliderPosProportional, rotaryStartAngle, rotaryEndAngle, slider);
-         return;
-     }
+void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPosProportional,
+                                   float rotaryStartAngle, float rotaryEndAngle, Slider& slider)
+{
+    const float radius = jmin(width * 0.5f, height * 0.5f) - 2.0f;
+    const float centreX = x + width * 0.5f;
+    const float centreY = y + height * 0.5f;
+    const float angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
-     const double fractRotation = (slider.getValue() - slider.getMinimum())  /   (slider.getMaximum() - slider.getMinimum()); //value between 0 and 1 for current amount of rotation
-     const int nFrames = imageKnob.getHeight()/imageKnob.getWidth(); // number of frames for vertical film strip
-     const int frameIdx = (int)ceil(fractRotation * ((double)nFrames-1.0) ); // current index from 0 --> nFrames-1
+    // 1. Ombra proiettata 3D sul pannello (luce dall'alto a sinistra)
+    g.setColour(Colours::black.withAlpha(0.65f));
+    g.fillEllipse(centreX - radius + 2.5f, centreY - radius + 3.5f, radius * 2.0f, radius * 2.0f);
 
-     //const float radius = jmin (width / 2.0f, height / 2.0f) ; // float multiplication by 0.5 is faster than division by 2.0
-     const float radius = jmin(width * 0.5f, height * 0.5f);
-     const float centreX = x + width * 0.5f;
-     const float centreY = y + height * 0.5f;
-     const float rx = centreX - radius - 1.0f;
-     const float ry = centreY - radius - 1.0f;
-
-     g.drawImage(imageKnob, (int)rx, (int)ry, 2*(int)radius, 2*(int)radius, 0, frameIdx*imageKnob.getWidth(), imageKnob.getWidth(), imageKnob.getWidth());
-};
-
-void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMouseOverButton, bool isButtonDown) {
-    if ( imageSwitch.isNull() ) {
-        LookAndFeel_V4::drawToggleButton(g, button, isMouseOverButton, isButtonDown);
-        return;
+    // 2. Ghiera esterna zigrinata (24 tacche reali che ruotano)
+    const int numTicks = 24;
+    for (int i = 0; i < numTicks; ++i)
+    {
+        float tickAngle = angle + (i * MathConstants<float>::twoPi / numTicks);
+        float outerR = radius;
+        float innerR = radius * 0.88f;
+        
+        // Illuminazione dinamica della zigrinatura in base all'angolo rispetto alla luce (alto-sx)
+        float lightFactor = std::cos(tickAngle + MathConstants<float>::pi * 0.75f);
+        Colour tickCol = Colour::fromFloatRGBA(0.18f + 0.12f * lightFactor, 
+                                               0.19f + 0.12f * lightFactor, 
+                                               0.20f + 0.12f * lightFactor, 1.0f);
+        g.setColour(tickCol);
+        g.drawLine(centreX + std::sin(tickAngle) * innerR,
+                   centreY - std::cos(tickAngle) * innerR,
+                   centreX + std::sin(tickAngle) * outerR,
+                   centreY - std::cos(tickAngle) * outerR, 1.6f);
     }
 
-    // One would think there is a better way...
-    auto lb = dynamic_cast<LightedToggleButton *>( &button );
-    if( lb ) {
-        if( imageSwitchLighted.isNull() ) {
-            LookAndFeel_V4::drawToggleButton(g, button, isMouseOverButton, isButtonDown);
-            return;
-        }
-        g.drawImage(imageSwitchLighted, 0, 0, 48, 26, 0, button.getToggleState() ? 0 : 26, 48, 26);
+    // 3. Corpo principale della manopola (gradiente 3D antracite metallizzato)
+    float bodyR = radius * 0.88f;
+    ColourGradient bodyGrad(Colour(0xff4a4d52), centreX - bodyR * 0.6f, centreY - bodyR * 0.6f,
+                            Colour(0xff141517), centreX + bodyR * 0.8f, centreY + bodyR * 0.8f, true);
+    g.setGradientFill(bodyGrad);
+    g.fillEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f);
+
+    // 4. Bordo superiore illuminato (smussatura/bevel 3D)
+    g.setColour(Colours::white.withAlpha(0.22f));
+    g.drawEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f, 1.0f);
+
+    // 5. Cappuccio superiore in alluminio spazzolato vintage
+    float capR = radius * 0.64f;
+    ColourGradient capGrad(Colour(0xff8c929ac), centreX - capR * 0.7f, centreY - capR * 0.7f,
+                           Colour(0xff2b2e33), centreX + capR * 0.7f, centreY + capR * 0.7f, false);
+    g.setGradientFill(capGrad);
+    g.fillEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f);
+
+    // Bordo incassato del cappuccio
+    g.setColour(Colours::black.withAlpha(0.6f));
+    g.drawEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f, 1.0f);
+
+    // 6. Tacca indicatrice incisa (Arancio/Ambra anni '80 con leggero bagliore)
+    Path pointer;
+    float pLength = radius * 0.82f;
+    float pWidth = jmax(2.0f, radius * 0.11f);
+    pointer.addRoundedRectangle(-pWidth * 0.5f, -pLength, pWidth, pLength * 0.65f, 1.0f);
+    pointer.applyTransform(AffineTransform::rotation(angle).translated(centreX, centreY));
+
+    g.setColour(Colour(0xffff9d00).withAlpha(0.35f)); // Alone glow
+    g.strokePath(pointer, PathStrokeType(2.5f));
+    g.setColour(Colour(0xffffb733)); // Nucleo luminoso
+    g.fillPath(pointer);
+}
+
+void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMouseOverButton, bool isButtonDown)
+{
+    auto bounds = button.getLocalBounds().toFloat().reduced(2.0f);
+    bool isOn = button.getToggleState();
+
+    // Alloggiamento incassato
+    g.setColour(Colour(0xff101113));
+    g.fillRoundedRectangle(bounds, 3.0f);
+
+    // Corpo dell'interruttore con gradiente 3D
+    ColourGradient switchGrad(isOn ? Colour(0xff3a3e44) : Colour(0xff25282c), 0, bounds.getY(),
+                              Colour(0xff141619), 0, bounds.getBottom(), false);
+    g.setGradientFill(switchGrad);
+    g.fillRoundedRectangle(bounds.reduced(1.0f), 2.5f);
+
+    // Riflesso superiore
+    g.setColour(Colours::white.withAlpha(isMouseOverButton ? 0.25f : 0.12f));
+    g.drawRoundedRectangle(bounds.reduced(1.0f), 2.5f, 1.0f);
+
+    // LED rettangolare stile Yamaha DX7 / Roland anni '80
+    float ledW = 10.0f;
+    float ledH = 4.5f;
+    Rectangle<float> ledRect(bounds.getCentreX() - ledW * 0.5f, bounds.getCentreY() - ledH * 0.5f, ledW, ledH);
+
+    if (isOn)
+    {
+        // Effetto Glow LED acceso (Verde Fosforo / Rosso Rubino)
+        auto lb = dynamic_cast<LightedToggleButton*>(&button);
+        Colour ledCol = lb ? Colour(0xff00ff66) : Colour(0xffff2a2a);
+
+        g.setColour(ledCol.withAlpha(0.35f));
+        g.fillRoundedRectangle(ledRect.expanded(3.0f), 3.0f);
+        g.setColour(ledCol);
+        g.fillRoundedRectangle(ledRect, 1.5f);
+        g.setColour(Colours::white.withAlpha(0.7f));
+        g.fillRoundedRectangle(ledRect.reduced(1.5f, 1.2f), 1.0f);
     }
     else
-        g.drawImage(imageSwitch, 0, 0, 48, 26, 0, button.getToggleState() ? 0 : 52, 96, 52);
-    
+    {
+        // LED spento in plastica scura traslucida
+        g.setColour(Colour(0xff381818));
+        g.fillRoundedRectangle(ledRect, 1.5f);
+    }
 }
 
-void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown) {
-    if ( imageButton.isNull() ) {
-        LookAndFeel_V4::drawButtonBackground(g, button, backgroundColour, isMouseOverButton, isButtonDown);
-        return;
+void DXLookNFeel::drawButtonBackground(Graphics& g, Button& button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown)
+{
+    auto bounds = button.getLocalBounds().toFloat().reduced(1.0f);
+    float offset = isButtonDown ? 1.5f : 0.0f;
+
+    // Ombra del tasto fisico
+    if (!isButtonDown)
+    {
+        g.setColour(Colours::black.withAlpha(0.7f));
+        g.fillRoundedRectangle(bounds.translated(1.5f, 2.0f), 3.5f);
     }
 
-    int w = button.getWidth();
-    int l = button.getHeight();
+    auto btnRect = bounds.translated(offset, offset);
 
-                    //      dx,  dy,  dw,  dl,   sx, sy,                    sw, sl
-    g.drawImage(imageButton, 0,   0,   3,  l,    0, isButtonDown ? 30 : 0,  3, 30);
-    g.drawImage(imageButton, 3,   0, w-6,  l,    3, isButtonDown ? 30 : 0, 44, 30);
-    g.drawImage(imageButton, w-3, 0,   3,  l,   47, isButtonDown ? 30 : 0, 47, 30);
+    // Colore base stile tasti a membrana DX7 (Verde acqua o Grigio antracite)
+    Colour baseCol = Colour(0xff2c3539);
+    if (isMouseOverButton) baseCol = baseCol.brighter(0.15f);
+
+    ColourGradient grad(baseCol.brighter(0.25f), 0, btnRect.getY(),
+                        baseCol.darker(0.35f), 0, btnRect.getBottom(), false);
+    g.setGradientFill(grad);
+    g.fillRoundedRectangle(btnRect, 3.5f);
+
+    // Smussatura superiore lucida (effetto plastica anni '80)
+    g.setColour(Colours::white.withAlpha(isButtonDown ? 0.1f : 0.28f));
+    g.drawRoundedRectangle(btnRect.reduced(0.5f), 3.0f, 1.0f);
 }
 
-void DXLookNFeel::drawLinearSlider (Graphics& g, int x, int y, int width, int height,
-                                 float sliderPos, float minSliderPos, float maxSliderPos,
-                                 const Slider::SliderStyle style, Slider& slider) {
-    if ( imageSlider.isNull() ) {
-        LookAndFeel_V4::drawLinearSliderThumb(g, x, y, width, height, sliderPos, minSliderPos, maxSliderPos, style, slider);
-        return;
-    }
+void DXLookNFeel::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
+                                   float sliderPos, float minSliderPos, float maxSliderPos,
+                                   const Slider::SliderStyle style, Slider& slider)
+{
+    // Binario incassato 3D
+    float trackH = 6.0f;
+    float trackY = y + height * 0.5f - trackH * 0.5f;
+    g.setColour(Colour(0xff0b0c0e));
+    g.fillRoundedRectangle((float)x + 4.0f, trackY, (float)width - 8.0f, trackH, 2.0f);
+    g.setColour(Colours::white.withAlpha(0.12f));
+    g.drawLine((float)x + 4.0f, trackY + trackH, (float)x + width - 4.0f, trackY + trackH, 1.0f);
+
+    // Cursore (Fader) 3D metallico con linea centrale
+    float thumbW = 16.0f;
+    float thumbH = 22.0f;
+    float thumbX = jlimit((float)x, (float)(x + width - thumbW), sliderPos - thumbW * 0.5f);
+    float thumbY = y + height * 0.5f - thumbH * 0.5f;
+    Rectangle<float> thumb(thumbX, thumbY, thumbW, thumbH);
+
+    // Ombra cursore
+    g.setColour(Colours::black.withAlpha(0.65f));
+    g.fillRoundedRectangle(thumb.translated(2.0f, 2.5f), 2.0f);
+
+    // Corpo cursore
+    ColourGradient faderGrad(Colour(0xff5a5e66), thumb.getX(), thumb.getY(),
+                             Colour(0xff1e2024), thumb.getRight(), thumb.getBottom(), false);
+    g.setGradientFill(faderGrad);
+    g.fillRoundedRectangle(thumb, 2.0f);
+
+    g.setColour(Colours::white.withAlpha(0.3f));
+    g.drawRoundedRectangle(thumb, 2.0f, 1.0f);
+
+    // Linea indicatrice centrale bianca
+    g.setColour(Colour(0xffffb733));
+    g.fillRect(thumb.getCentreX() - 1.0f, thumb.getY() + 2.0f, 2.0f, thumb.getHeight() - 4.0f);
+}
+
 
     int p = sliderPos - minSliderPos;
     p -= 2;
