@@ -23,11 +23,12 @@ juce_add_plugin("${BaseTargetName}"
         IS_MIDI_EFFECT FALSE
         EDITOR_WANTS_KEYBOARD_FOCUS TRUE
         PLUGIN_MANUFACTURER_CODE DGSB
-        PLUGIN_CODE Dexd
+        PLUGIN_CODE Dx80
         FORMATS ${DEXED_JUCE_FORMATS}
-        PRODUCT_NAME "Dexed"
-        DESCRIPTION "Dexed FM Synth"
-        BUNDLE_ID "com.digitalsuburban.Dexed"
+        PRODUCT_NAME "Dexed Vintage 80"
+        DESCRIPTION "Dexed Vintage 80 FM Synth"
+        BUNDLE_ID "com.digitalsuburban.Dexed80"
+
         COPY_PLUGIN_AFTER_BUILD TRUE
 )
 
