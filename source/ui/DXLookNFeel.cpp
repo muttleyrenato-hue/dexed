@@ -320,7 +320,7 @@ void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int hei
 
     // 5. Cappuccio superiore in alluminio spazzolato vintage
     float capR = radius * 0.64f;
-    ColourGradient capGrad(Colour(0xff8c929ac), centreX - capR * 0.7f, centreY - capR * 0.7f,
+    ColourGradient capGrad(Colour(0xff8c929a), centreX - capR * 0.7f, centreY - capR * 0.7f,
                            Colour(0xff2b2e33), centreX + capR * 0.7f, centreY + capR * 0.7f, false);
     g.setGradientFill(capGrad);
     g.fillEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f);
