@@ -95,9 +95,26 @@ DexedAudioProcessorEditor::~DexedAudioProcessorEditor() {
 
 //==============================================================================
 void DexedAudioProcessorEditor::paint (Graphics& g) {
-    g.setColour(background);
-    g.fillRoundedRectangle(0.0f, 0.0f, (float) getWidth(), (float) getHeight(), 0);
+void DexedAudioProcessorEditor::paint (Graphics& g) {
+    auto w = (float)getWidth();
+    auto h = (float)getHeight();
+
+    // Telaio principale in metallo antracite spazzolato anni '80
+    ColourGradient chassisGrad(Colour(0xff1c1e22), 0.0f, 0.0f,
+                               Colour(0xff0d0e11), 0.0f, h, false);
+    g.setGradientFill(chassisGrad);
+    g.fillRect(0.0f, 0.0f, w, h);
+
+    // Effetto micro-spazzolatura orizzontale del metallo
+    g.setColour(Colours::white.withAlpha(0.015f));
+    for (float y = 0.0f; y < h; y += 2.0f)
+        g.drawHorizontalLine((int)y, 0.0f, w);
+
+    // Ombra interna del telaio per profondità
+    g.setColour(Colours::black.withAlpha(0.75f));
+    g.drawRect(0.0f, 0.0f, w, h, 2.0f);
 }
+
 
 void DexedAudioProcessorEditor::cartShow() {
     stopTimer();

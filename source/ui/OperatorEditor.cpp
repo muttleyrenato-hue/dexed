@@ -229,22 +229,130 @@ OperatorEditor::~OperatorEditor() {
 
 //==============================================================================
 void OperatorEditor::paint(juce::Graphics& g) {
-    g.drawImage(background, 0, 0, 287, 218, 0, 0, 574, 436);
+    auto bounds = Rectangle<float>(2.0f, 2.0f, 283.0f, 214.0f);
 
-    if ( opSwitch->getToggleState() )
-        g.setColour(Colours::white);
+    // 1. Piastra metallica 3D del modulo operatore (gradiente luce dall'alto)
+    ColourGradient plateGrad(Colour(0xff272a30), 0.0f, bounds.getY(),
+                             Colour(0xff17191d), 0.0f, bounds.getBottom(), false);
+    g.setGradientFill(plateGrad);
+    g.fillRoundedRectangle(bounds, 5.0f);
+
+    // 2. Smussatura (bevel) 3D del bordo metallico
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
+    g.setColour(Colours::black.withAlpha(0.8f));
+    g.drawRoundedRectangle(bounds.expanded(1.0f), 5.5f, 1.2f);
+
+    // 3. Quattro viti hardware realistiche agli angoli del modulo
+    auto drawScrew = [&g](float cx, float cy) {
+        g.setColour(Colours::black.withAlpha(0.85f));
+        g.fillEllipse(cx - 4.2f, cy - 4.2f, 8.4f, 8.4f);
+        ColourGradient screwGrad(Colour(0xff6b727d), cx - 2.5f, cy - 2.5f,
+                                 Colour(0xff1f2226), cx + 2.5f, cy + 2.5f, false);
+        g.setGradientFill(screwGrad);
+        g.fillEllipse(cx - 3.4f, cy - 3.4f, 6.8f, 6.8f);
+        g.setColour(Colour(0xff0d0e10));
+        g.drawLine(cx - 2.0f, cy - 1.5f, cx + 2.0f, cy + 1.5f, 1.1f);
+        g.drawLine(cx - 1.5f, cy + 2.0f, cx + 1.5f, cy - 2.0f, 1.1f);
+    };
+    drawScrew(10.0f, 10.0f);
+    drawScrew(277.0f, 10.0f);
+    drawScrew(10.0f, 208.0f);
+    drawScrew(277.0f, 208.0f);
+
+    // 4. Linea divisoria incisa tra sezione Pitch/Freq e sezione EG/Mod
+    g.setColour(Colours::black.withAlpha(0.6f));
+    g.drawHorizontalLine(86, 10.0f, 277.0f);
+    g.setColour(Colours::white.withAlpha(0.07f));
+    g.drawHorizontalLine(87, 10.0f, 277.0f);
+
+    // 5. Alloggiamento incassato per lo schermo inviluppo (EG)
+    g.setColour(Colour(0xff0c0d0f));
+    g.fillRoundedRectangle(12.0f, 92.0f, 134.0f, 44.0f, 3.0f);
+    g.setColour(Colours::white.withAlpha(0.12f));
+    g.drawRoundedRectangle(12.0f, 92.0f, 134.0f, 44.0f, 3.0f, 1.0f);
+
+    // 6. Alloggiamento incassato per il display Frequenza (f =)
+    g.setColour(Colour(0xff0c0d0f));
+    g.fillRoundedRectangle(14.0f, 16.0f, 84.0f, 22.0f, 3.0f);
+    g.setColour(Colours::white.withAlpha(0.12f));
+    g.drawRoundedRectangle(14.0f, 16.0f, 84.0f, 22.0f, 3.0f, 1.0f);
+
+    // 7. Serigrafie tecniche anni '80 ad alta nitidezza
+    g.setFont(juce::Font(juce::FontOptions().withHeight(11.0f).withStyle("Bold")));
+    g.setColour(Colour(0xffcfd6e0));
+
+    // Etichette riga superiore
+    g.drawText("Ratio", 104, 8, 46, 14, Justification::centred, false);
+    g.drawText("Fixed", 174, 8, 46, 14, Justification::centred, false);
+
+    // Etichette manopole frequenza
+    g.drawText("Tune", 8, 71, 36, 13, Justification::centred, false);
+    g.drawText("Coarse", 43, 71, 42, 13, Justification::centred, false);
+    g.drawText("Fine", 84, 71, 36, 13, Justification::centred, false);
+
+    // Etichette modulazione e livello
+    g.drawText("A Mod Sens", 122, 42, 56, 13, Justification::centred, false);
+    g.drawText("Key Vel", 178, 42, 48, 13, Justification::centred, false);
+    g.drawText("Level", 228, 42, 48, 13, Justification::centred, false);
+
+    // Etichette Inviluppo (EG)
+    g.setColour(Colour(0xff8e99a8));
+    g.drawText("EG Level", 14, 138, 130, 12, Justification::centred, false);
+    g.setColour(Colour(0xffcfd6e0));
+    g.drawText("1", 14, 179, 32, 12, Justification::centred, false);
+    g.drawText("2", 47, 179, 32, 12, Justification::centred, false);
+    g.drawText("3", 80, 179, 32, 12, Justification::centred, false);
+    g.drawText("4", 113, 179, 32, 12, Justification::centred, false);
+    g.setColour(Colour(0xff8e99a8));
+    g.drawText("EG Rate", 14, 198, 130, 12, Justification::centred, false);
+
+    // Etichette Keyboard Scaling (sezione destra)
+    g.setColour(Colour(0xffcfd6e0));
+    g.drawText("Breakpoint", 184, 92, 64, 12, Justification::centred, false);
+    g.drawText("L Depth", 148, 139, 44, 12, Justification::centred, false);
+    g.drawText("R Depth", 238, 139, 44, 12, Justification::centred, false);
+    g.drawText("Rate Scaling", 184, 148, 64, 12, Justification::centred, false);
+    g.drawText("L Curve", 148, 198, 44, 12, Justification::centred, false);
+    g.drawText("R Curve", 238, 198, 44, 12, Justification::centred, false);
+
+    // 8. Numero Operatore illuminato in alto a destra
+    if (opSwitch->getToggleState())
+    {
+        g.setColour(Colour(0xff00ff66).withAlpha(0.25f));
+        g.setFont(juce::Font(juce::FontOptions().withHeight(29.0f).withStyle("Bold")));
+        g.drawText(opNum, 249, 13, 32, 32, Justification::centred, true);
+        g.setColour(Colour(0xff39ff14));
+    }
     else
-        g.setColour(DXLookNFeel::roundBackground);
-
-    g.setFont(juce::Font(juce::FontOptions().withHeight(30.00f).withStyle("Regular")));
+    {
+        g.setColour(Colour(0xff3b4048));
+    }
+    g.setFont(juce::Font(juce::FontOptions().withHeight(28.0f).withStyle("Bold")));
     g.drawText(opNum, 250, 14, 30, 30, Justification::centred, true);
 
+    // 9. Due LED fisici reali per Ratio / Fixed
     bool state = opMode->getToggleState();
-
-    // 129 x 24
-    g.drawImage(light, 127, 24, 14, 14, 0, state ? 0 : 28, 28, 28);
-    // 199 x 24
-    g.drawImage(light, 198, 24, 14, 14, 0, !state ? 0 : 28, 28, 28);
+    auto drawLed = [&g](float lx, float ly, bool active) {
+        g.setColour(Colour(0xff090a0c));
+        g.fillEllipse(lx - 1.0f, ly - 1.0f, 14.0f, 14.0f);
+        if (active)
+        {
+            g.setColour(Colour(0xffff9d00).withAlpha(0.4f));
+            g.fillEllipse(lx - 3.0f, ly - 3.0f, 18.0f, 18.0f);
+            g.setColour(Colour(0xffffb733));
+            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.setColour(Colours::white.withAlpha(0.8f));
+            g.fillEllipse(lx + 3.5f, ly + 3.5f, 3.0f, 3.0f);
+        }
+        else
+        {
+            g.setColour(Colour(0xff3a2408));
+            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+        }
+    };
+    drawLed(128.0f, 25.0f, state);
+    drawLed(199.0f, 25.0f, !state);
 }
 
 void OperatorEditor::resized() {

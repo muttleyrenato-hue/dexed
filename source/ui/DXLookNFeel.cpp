@@ -278,69 +278,84 @@ Typeface::Ptr DXLookNFeel::getTypefaceForFont(const Font &font) {
 void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPosProportional,
                                    float rotaryStartAngle, float rotaryEndAngle, Slider& slider)
 {
-    const float radius = jmin(width * 0.5f, height * 0.5f) - 2.0f;
+    // Raggio ridotto e centrato correttamente per non coprire mai le etichette sottostanti
+    const float fullRadius = jmin(width * 0.5f, height * 0.5f);
+    const float radius = fullRadius * 0.74f;
     const float centreX = x + width * 0.5f;
-    const float centreY = y + height * 0.5f;
+    const float centreY = y + height * 0.48f;
     const float angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
-    // 1. Ombra proiettata 3D sul pannello (luce dall'alto a sinistra)
-    g.setColour(Colours::black.withAlpha(0.65f));
-    g.fillEllipse(centreX - radius + 2.5f, centreY - radius + 3.5f, radius * 2.0f, radius * 2.0f);
-
-    // 2. Ghiera esterna zigrinata (24 tacche reali che ruotano)
-    const int numTicks = 24;
-    for (int i = 0; i < numTicks; ++i)
+    // 1. Scala graduata serigrafata sul pannello intorno alla manopola (stile synth anni '80)
+    const int scaleTicks = 11;
+    for (int i = 0; i < scaleTicks; ++i)
     {
-        float tickAngle = angle + (i * MathConstants<float>::twoPi / numTicks);
-        float outerR = radius;
-        float innerR = radius * 0.88f;
-        
-        // Illuminazione dinamica della zigrinatura in base all'angolo rispetto alla luce (alto-sx)
-        float lightFactor = std::cos(tickAngle + MathConstants<float>::pi * 0.75f);
-        Colour tickCol = Colour::fromFloatRGBA(0.18f + 0.12f * lightFactor, 
-                                               0.19f + 0.12f * lightFactor, 
-                                               0.20f + 0.12f * lightFactor, 1.0f);
-        g.setColour(tickCol);
-        g.drawLine(centreX + std::sin(tickAngle) * innerR,
-                   centreY - std::cos(tickAngle) * innerR,
-                   centreX + std::sin(tickAngle) * outerR,
-                   centreY - std::cos(tickAngle) * outerR, 1.6f);
+        float fract = (float)i / (float)(scaleTicks - 1);
+        float tickAngle = rotaryStartAngle + fract * (rotaryEndAngle - rotaryStartAngle);
+        bool isMajor = (i == 0 || i == 5 || i == 10);
+        float rIn = radius + 2.0f;
+        float rOut = radius + (isMajor ? 5.2f : 3.6f);
+
+        g.setColour(isMajor ? Colour(0xffd0d5dd).withAlpha(0.75f) : Colour(0xff9aa0a8).withAlpha(0.45f));
+        g.drawLine(centreX + std::sin(tickAngle) * rIn,
+                   centreY - std::cos(tickAngle) * rIn,
+                   centreX + std::sin(tickAngle) * rOut,
+                   centreY - std::cos(tickAngle) * rOut, isMajor ? 1.2f : 0.9f);
     }
 
-    // 3. Corpo principale della manopola (gradiente 3D antracite metallizzato)
-    float bodyR = radius * 0.88f;
-    ColourGradient bodyGrad(Colour(0xff4a4d52), centreX - bodyR * 0.6f, centreY - bodyR * 0.6f,
-                            Colour(0xff141517), centreX + bodyR * 0.8f, centreY + bodyR * 0.8f, true);
-    g.setGradientFill(bodyGrad);
-    g.fillEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f);
+    // 2. Ombra morbida direzionale proiettata sullo chassis (luce dall'alto a sinistra)
+    g.setColour(Colours::black.withAlpha(0.75f));
+    g.fillEllipse(centreX - radius + 1.8f, centreY - radius + 2.8f, radius * 2.0f, radius * 2.0f);
 
-    // 4. Bordo superiore illuminato (smussatura/bevel 3D)
-    g.setColour(Colours::white.withAlpha(0.22f));
-    g.drawEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f, 1.0f);
+    // 3. Base svasata (gonna) in resina fenolica nera lucidata
+    ColourGradient skirtGrad(Colour(0xff383b40), centreX - radius * 0.7f, centreY - radius * 0.7f,
+                             Colour(0xff0b0c0e), centreX + radius * 0.8f, centreY + radius * 0.8f, false);
+    g.setGradientFill(skirtGrad);
+    g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
 
-    // 5. Cappuccio superiore in alluminio spazzolato vintage
-    float capR = radius * 0.64f;
-    ColourGradient capGrad(Colour(0xff8c929a), centreX - capR * 0.7f, centreY - capR * 0.7f,
-                           Colour(0xff2b2e33), centreX + capR * 0.7f, centreY + capR * 0.7f, false);
-    g.setGradientFill(capGrad);
-    g.fillEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f);
+    // Riflesso speculare netto sul bordo inferiore-destro e superiore-sinistro della base
+    g.setColour(Colours::white.withAlpha(0.18f));
+    g.drawEllipse(centreX - radius + 0.5f, centreY - radius + 0.5f, (radius - 0.5f) * 2.0f, (radius - 0.5f) * 2.0f, 0.8f);
 
-    // Bordo incassato del cappuccio
-    g.setColour(Colours::black.withAlpha(0.6f));
-    g.drawEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f, 1.0f);
+    // 4. Scanalature (flutes) scolpite sul cilindro della manopola
+    float topR = radius * 0.74f;
+    const int numFlutes = 18;
+    for (int i = 0; i < numFlutes; ++i)
+    {
+        float fAngle = angle + (i * MathConstants<float>::twoPi / numFlutes);
+        float x1 = centreX + std::sin(fAngle) * topR;
+        float y1 = centreY - std::cos(fAngle) * topR;
+        float x2 = centreX + std::sin(fAngle) * (radius * 0.96f);
+        float y2 = centreY - std::cos(fAngle) * (radius * 0.96f);
 
-    // 6. Tacca indicatrice incisa (Arancio/Ambra anni '80 con leggero bagliore)
+        g.setColour(Colours::black.withAlpha(0.55f));
+        g.drawLine(x1, y1, x2, y2, 1.3f);
+    }
+
+    // 5. Disco superiore con smussatura metallica incisa
+    ColourGradient topGrad(Colour(0xff2c2f34), centreX - topR * 0.6f, centreY - topR * 0.6f,
+                           Colour(0xff131518), centreX + topR * 0.7f, centreY + topR * 0.7f, false);
+    g.setGradientFill(topGrad);
+    g.fillEllipse(centreX - topR, centreY - topR, topR * 2.0f, topR * 2.0f);
+
+    // Anello metallico tornito sul bordo superiore
+    g.setColour(Colour(0xff8e96a0).withAlpha(0.45f));
+    g.drawEllipse(centreX - topR, centreY - topR, topR * 2.0f, topR * 2.0f, 0.9f);
+
+    // 6. Tacca indicatrice bianca incisa ad alto contrasto (stile Yamaha DX / Roland)
     Path pointer;
-    float pLength = radius * 0.82f;
-    float pWidth = jmax(2.0f, radius * 0.11f);
-    pointer.addRoundedRectangle(-pWidth * 0.5f, -pLength, pWidth, pLength * 0.65f, 1.0f);
+    float pWidth = 1.8f;
+    float pStart = topR * 0.22f;
+    float pEnd = radius * 0.94f;
+    pointer.addRoundedRectangle(-pWidth * 0.5f, -pEnd, pWidth, pEnd - pStart, 0.6f);
     pointer.applyTransform(AffineTransform::rotation(angle).translated(centreX, centreY));
 
-    g.setColour(Colour(0xffff9d00).withAlpha(0.35f)); // Alone glow
-    g.strokePath(pointer, PathStrokeType(2.5f));
-    g.setColour(Colour(0xffffb733)); // Nucleo luminoso
+    // Solco scuro sotto la vernice bianca per dare profondità
+    g.setColour(Colours::black.withAlpha(0.8f));
+    g.strokePath(pointer, PathStrokeType(2.2f));
+    g.setColour(Colour(0xfff4f6f8));
     g.fillPath(pointer);
 }
+
 
 void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMouseOverButton, bool isButtonDown)
 {
