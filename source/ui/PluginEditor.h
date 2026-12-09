@@ -43,8 +43,6 @@ std::unique_ptr<OperatorEditor> operators[6];
 std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
 bool showEnvelopes = false;
 Colour background;
-std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
-bool showEnvelopes = false;
 
     CartManager cartManager;
 
