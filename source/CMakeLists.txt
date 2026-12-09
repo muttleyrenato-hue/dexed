@@ -75,6 +75,7 @@ target_sources(${BaseTargetName} PRIVATE
 	ui/component/AlgoDisplay.cpp
 	ui/component/DXComponents.cpp
 	ui/component/EnvDisplay.cpp
+    ui/component/EnvelopeEditorComponent.cpp
 	ui/component/ProgramListBox.cpp
 	ui/component/VUMeter.cpp
 
