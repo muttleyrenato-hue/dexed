@@ -41,11 +41,13 @@ jobs:
     - name: Build
       run: |
         cmake -S . -B ./build -DCMAKE_BUILD_TYPE=${{ needs.component_version.outputs.build_type }} -DBUILD_ID=${{ needs.component_version.outputs.build_version }} -DCOPY_PLUGIN_AFTER_BUILD=FALSE
-        cmake --build ./build --config ${{ needs.component_version.outputs.build_type }} --target installer --parallel 3
+        cmake --build ./build --config ${{ needs.component_version.outputs.build_type }} --parallel 3
 
     - name: Upload
       uses: actions/upload-artifact@v4
       with:
         name: windows-bin
         path: |
-          ${{github.workspace}}/build/installer/*
+          ${{github.workspace}}/build/source/Dexed_artefacts/Release/VST3/*
+          ${{github.workspace}}/build/source/Dexed_artefacts/Release/Standalone/*
+          ${{github.workspace}}/build/source/Dexed_artefacts/Release/CLAP/*
