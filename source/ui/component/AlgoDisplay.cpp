@@ -110,11 +110,41 @@ void AlgoDisplay::displayOp(juce::Graphics &g, char id, int x, int y, char link,
 }
 
 void AlgoDisplay::paint(Graphics &g) {
-    g.setColour(DXLookNFeel::fillColour);
-    g.fillRect(1, 3, 20, 15);
+    float fw = (float)getWidth();
+    float fh = (float)getHeight();
+
+    // Sfondo vetro scuro fosfori VFD anni '80 per il display Algoritmo
+    ColourGradient glassGrad(Colour(0xff07130d), 0.0f, 0.0f,
+                             Colour(0xff030805), 0.0f, fh, false);
+    g.setGradientFill(glassGrad);
+    g.fillRoundedRectangle(0.0f, 0.0f, fw, fh, 2.0f);
+
+    // Griglia LED sottile
+    g.setColour(Colour(0xff184d30).withAlpha(0.25f));
+    for (float gx = 8.0f; gx < fw; gx += 8.0f)
+        g.drawVerticalLine((int)gx, 1.0f, fh - 1.0f);
+    for (float gy = 8.0f; gy < fh; gy += 8.0f)
+        g.drawHorizontalLine((int)gy, 1.0f, fw - 1.0f);
+
+    // Riflesso diagonale lucido sul vetro protettivo sopra il display Algoritmo
+    Path glare;
+    glare.startNewSubPath(0.0f, 0.0f);
+    glare.lineTo(fw * 0.55f, 0.0f);
+    glare.lineTo(fw * 0.25f, fh);
+    glare.lineTo(0.0f, fh);
+    glare.closeSubPath();
+    ColourGradient glareGrad(Colours::white.withAlpha(0.08f), 0.0f, 0.0f,
+                             Colours::white.withAlpha(0.01f), fw * 0.4f, fh, false);
+    g.setGradientFill(glareGrad);
+    g.fillPath(glare);
+
+    // Riquadro LED per il numero algoritmo
+    g.setColour(Colour(0xff00a896));
+    g.fillRoundedRectangle(2.0f, 3.0f, 20.0f, 15.0f, 2.0f);
     int algo = algoValue;
     g.setColour(Colours::white);
-    g.drawText(juce::String(algo), 1, 3, 20, 15, Justification::centred, true);
+    g.setFont(juce::Font(juce::FontOptions().withHeight(12.0f).withStyle("Bold")));
+    g.drawText(juce::String(algo), 2, 3, 20, 15, Justification::centred, true);
     
     switch(algo-1) {
         case 0:

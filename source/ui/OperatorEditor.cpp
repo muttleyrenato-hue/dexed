@@ -275,8 +275,8 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colours::white.withAlpha(0.16f));
     g.drawLine(envRect.getX() + 2.0f, envRect.getBottom() + 0.5f, envRect.getRight() - 2.0f, envRect.getBottom() + 0.5f, 1.0f);
 
-    // 6. Display Frequenza (f =) centrato esattamente sotto la scritta (Freccia 1)
-    auto freqRect = Rectangle<float>(20.0f, 12.0f, 84.0f, 18.0f);
+        // 6. Display Frequenza (f =) centrato sia orizzontalmente che verticalmente (Punto 1)
+    auto freqRect = Rectangle<float>(16.0f, 15.0f, 92.0f, 19.0f);
     g.setColour(Colour(0xff07130d));
     g.fillRoundedRectangle(freqRect, 2.5f);
     g.setColour(Colours::black.withAlpha(0.9f));
@@ -313,12 +313,12 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colour(0xff8e99a8));
     g.drawText("EG Rate", 14, 198, 130, 12, Justification::centred, false);
 
-    // Etichette Keyboard Scaling (Freccia 4: rimosso L/R da Curve per non toccare la vite)
+    // Etichette Keyboard Scaling (Punto 2: L Depth e R Depth centrati sotto i rispettivi knobs)
     g.setColour(Colour(0xffcfd6e0));
     g.drawText("Breakpoint", 184, 118, 64, 12, Justification::centred, false);
-    g.drawText("L Depth", 147, 139, 46, 12, Justification::centred, false);
-    g.drawText("R Depth", 237, 139, 46, 12, Justification::centred, false);
-    g.drawText("Rate Scaling", 182, 156, 68, 12, Justification::centred, false);
+    g.drawText("L Depth", 144, 146, 48, 12, Justification::centred, false);
+    g.drawText("R Depth", 238, 146, 48, 12, Justification::centred, false);
+    g.drawText("Rate Scaling", 182, 158, 68, 12, Justification::centred, false);
     g.drawText("Curve", 147, 198, 46, 12, Justification::centred, false);
     g.drawText("Curve", 237, 198, 46, 12, Justification::centred, false);
 

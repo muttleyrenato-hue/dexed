@@ -359,83 +359,76 @@ void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int hei
 
 void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMouseOverButton, bool isButtonDown)
 {
-    auto bounds = button.getLocalBounds().toFloat().reduced(2.0f);
+    // Pulsante incassato compatto stile Yamaha DX7 (Sync / Key Sync)
+    auto bezel = button.getLocalBounds().toFloat().reduced(6.0f, 4.5f);
     bool isOn = button.getToggleState();
 
-    // Alloggiamento incassato
-    g.setColour(Colour(0xff101113));
-    g.fillRoundedRectangle(bounds, 3.0f);
+    // Cornice scura incassata nel pannello
+    g.setColour(Colour(0xff060709));
+    g.fillRoundedRectangle(bezel, 2.5f);
+    g.setColour(Colours::white.withAlpha(0.15f));
+    g.drawLine(bezel.getX() + 1.0f, bezel.getBottom() + 0.5f, bezel.getRight() - 1.0f, bezel.getBottom() + 0.5f, 0.8f);
 
-    // Corpo dell'interruttore con gradiente 3D
-    ColourGradient switchGrad(isOn ? Colour(0xff3a3e44) : Colour(0xff25282c), 0, bounds.getY(),
-                              Colour(0xff141619), 0, bounds.getBottom(), false);
-    g.setGradientFill(switchGrad);
-    g.fillRoundedRectangle(bounds.reduced(1.0f), 2.5f);
+    // Tasto 3D smussato interno
+    auto key = bezel.reduced(2.0f);
+    if (isOn || isButtonDown) key = key.translated(0.0f, 0.8f);
 
-    // Riflesso superiore
-    g.setColour(Colours::white.withAlpha(isMouseOverButton ? 0.25f : 0.12f));
-    g.drawRoundedRectangle(bounds.reduced(1.0f), 2.5f, 1.0f);
+    Colour keyCol = isOn ? Colour(0xff00a896) : Colour(0xff23272e);
+    if (isMouseOverButton) keyCol = keyCol.brighter(0.15f);
 
-    // LED rettangolare stile Yamaha DX7 / Roland anni '80
-    float ledW = 10.0f;
-    float ledH = 4.5f;
-    Rectangle<float> ledRect(bounds.getCentreX() - ledW * 0.5f, bounds.getCentreY() - ledH * 0.5f, ledW, ledH);
+    ColourGradient keyGrad(keyCol.brighter(0.22f), 0, key.getY(),
+                           keyCol.darker(0.35f), 0, key.getBottom(), false);
+    g.setGradientFill(keyGrad);
+    g.fillRoundedRectangle(key, 2.0f);
 
-    if (isOn)
-    {
-        // Effetto Glow LED acceso (Verde Fosforo / Rosso Rubino)
-        auto lb = dynamic_cast<LightedToggleButton*>(&button);
-        Colour ledCol = lb ? Colour(0xff00ff66) : Colour(0xffff2a2a);
+    // Bisello superiore luminoso (effetto tasto fisico 3D)
+    g.setColour(Colours::white.withAlpha(isOn ? 0.45f : 0.22f));
+    g.drawRoundedRectangle(key, 2.0f, 0.9f);
 
-        g.setColour(ledCol.withAlpha(0.35f));
-        g.fillRoundedRectangle(ledRect.expanded(3.0f), 3.0f);
-        g.setColour(ledCol);
-        g.fillRoundedRectangle(ledRect, 1.5f);
-        g.setColour(Colours::white.withAlpha(0.7f));
-        g.fillRoundedRectangle(ledRect.reduced(1.5f, 1.2f), 1.0f);
-    }
-    else
-    {
-        // LED spento in plastica scura traslucida
-        g.setColour(Colour(0xff381818));
-        g.fillRoundedRectangle(ledRect, 1.5f);
-    }
+    // Tacca luminosa orizzontale stile tasti DX7
+    float barW = key.getWidth() * 0.45f;
+    float barH = 2.5f;
+    Rectangle<float> bar(key.getCentreX() - barW * 0.5f, key.getCentreY() - barH * 0.5f, barW, barH);
+    g.setColour(isOn ? Colour(0xff7dffea) : Colour(0xff4a525e));
+    g.fillRoundedRectangle(bar, 1.0f);
 }
 
-void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown) {
-    // Tasti a membrana piatta compatti stile Yamaha DX7 (Freccia 3)
-    auto bounds = button.getLocalBounds().toFloat().reduced(3.5f, 4.0f);
-    float offset = isButtonDown ? 1.0f : 0.0f;
+void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown)
+{
+    // Tasti tridimensionali incassati compatti stile Yamaha DX7 (immagine allegata)
+    auto bezel = button.getLocalBounds().toFloat().reduced(5.0f, 5.5f);
 
-    // Alloggiamento incassato sullo chassis
-    g.setColour(Colour(0xff090a0d));
-    g.fillRoundedRectangle(bounds.expanded(1.2f), 3.0f);
+    // 1. Alloggiamento scavato nello chassis con ombra interna
+    g.setColour(Colour(0xff050608));
+    g.fillRoundedRectangle(bezel, 3.0f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawLine(bezel.getX() + 1.5f, bezel.getBottom() + 0.5f, bezel.getRight() - 1.5f, bezel.getBottom() + 0.5f, 0.9f);
 
-    auto btnRect = bounds.translated(offset, offset);
+    // 2. Corpo del tasto 3D incassato
+    auto key = bezel.reduced(2.0f);
+    if (isButtonDown) key = key.translated(0.0f, 1.0f);
 
-    // Colori iconici DX7: Turchese per CART/INIT, Violetta/Malva per PARM/STORE
     String txt = button.getButtonText().toUpperCase();
-    Colour baseCol = Colour(0xff007a78); // Verde acqua / Turchese DX7
+    Colour baseCol = Colour(0xff009e96); // Turchese iconico DX7 (CART / INIT)
     if (txt.contains("PARM") || txt.contains("STORE"))
-        baseCol = Colour(0xff6b3e75);    // Violetta / Malva DX7
+        baseCol = Colour(0xff7c438a);    // Malva / Violetta DX7
     else if (txt.contains("OPT"))
-        baseCol = Colour(0xff2c313a);    // Antracite per Options
+        baseCol = Colour(0xff2b303a);    // Antracite per Options
 
-    if (isMouseOverButton) baseCol = baseCol.brighter(0.16f);
-    if (isButtonDown) baseCol = baseCol.darker(0.18f);
+    if (isMouseOverButton) baseCol = baseCol.brighter(0.15f);
+    if (isButtonDown) baseCol = baseCol.darker(0.20f);
 
-    ColourGradient grad(baseCol.brighter(0.18f), 0, btnRect.getY(),
-                        baseCol.darker(0.28f), 0, btnRect.getBottom(), false);
-    g.setGradientFill(grad);
-    g.fillRoundedRectangle(btnRect, 2.5f);
+    // Gradiente tridimensionale con faccia superiore smussata
+    ColourGradient keyGrad(baseCol.brighter(0.25f), 0, key.getY(),
+                           baseCol.darker(0.35f), 0, key.getBottom(), false);
+    g.setGradientFill(keyGrad);
+    g.fillRoundedRectangle(key, 2.0f);
 
-    // Riflesso lucido (gloss) sulla membrana plastica
-    g.setColour(Colours::white.withAlpha(0.14f));
-    g.fillRoundedRectangle(btnRect.getX() + 1.0f, btnRect.getY() + 1.0f, btnRect.getWidth() - 2.0f, btnRect.getHeight() * 0.42f, 1.5f);
-
-    // Bordo incassato nitido
-    g.setColour(Colours::white.withAlpha(isButtonDown ? 0.12f : 0.30f));
-    g.drawRoundedRectangle(btnRect, 2.5f, 0.9f);
+    // 3. Cornice bisellata 3D attorno al tasto
+    g.setColour(Colours::white.withAlpha(isButtonDown ? 0.15f : 0.42f));
+    g.drawLine(key.getX() + 1.0f, key.getY() + 0.5f, key.getRight() - 1.0f, key.getY() + 0.5f, 1.1f);
+    g.setColour(Colours::black.withAlpha(0.65f));
+    g.drawRoundedRectangle(key, 2.0f, 0.9f);
 }
 
 void DXLookNFeel::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
