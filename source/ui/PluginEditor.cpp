@@ -600,12 +600,6 @@ for (int i=0;i<6;i++)
 operators[i]->setVisible(!showEnvelopes);
 envelopeEditor->setVisible(showEnvelopes);
 }
-void DexedAudioProcessorEditor::toggleEnvView() {
-showEnvelopes = !showEnvelopes;
-for (int i=0;i<6;i++)
-operators[i]->setVisible(!showEnvelopes);
-envelopeEditor->setVisible(showEnvelopes);
-}
 void DexedAudioProcessorEditor::resetSize() {
     float factor = processor->getZoomFactor();
     setSize(WINDOW_SIZE_X * factor, (processor->showKeyboard ? WINDOW_SIZE_Y : WINDOW_SIZE_Y - 94) * factor);
