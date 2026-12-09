@@ -278,11 +278,11 @@ Typeface::Ptr DXLookNFeel::getTypefaceForFont(const Font &font) {
 void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPosProportional,
                                    float rotaryStartAngle, float rotaryEndAngle, Slider& slider)
 {
-    // Raggio ridotto e centrato correttamente per non coprire mai le etichette sottostanti
     const float fullRadius = jmin(width * 0.5f, height * 0.5f);
-    const float radius = fullRadius * 0.74f;
+    const float radius = fullRadius * 0.61f;
     const float centreX = x + width * 0.5f;
-    const float centreY = y + height * 0.48f;
+    const float centreY = y + height * 0.50f;
+
     const float angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
     // 1. Scala graduata serigrafata sul pannello intorno alla manopola (stile synth anni '80)

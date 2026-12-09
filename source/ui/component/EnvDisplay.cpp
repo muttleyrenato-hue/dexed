@@ -136,8 +136,44 @@ EnvDisplay::EnvDisplay(DexedApvts &apvts, int op) {
     }
 }
 
+static void drawVintageLedScreenBackground(Graphics& g, float w, float h)
+{
+    // Vetro scuro fosfori VFD anni '80
+    ColourGradient glassGrad(Colour(0xff07130d), 0.0f, 0.0f,
+                             Colour(0xff030805), 0.0f, h, false);
+    g.setGradientFill(glassGrad);
+    g.fillRoundedRectangle(0.0f, 0.0f, w, h, 2.0f);
+
+    // Matrice a griglia LED sottile
+    g.setColour(Colour(0xff184d30).withAlpha(0.28f));
+    for (float gx = 6.0f; gx < w; gx += 6.0f)
+        g.drawVerticalLine((int)gx, 1.0f, h - 1.0f);
+    for (float gy = 6.0f; gy < h; gy += 6.0f)
+        g.drawHorizontalLine((int)gy, 1.0f, w - 1.0f);
+}
+
+static void drawVintageLedGlassReflection(Graphics& g, float w, float h)
+{
+    // Riflesso diagonale lucido sul vetro protettivo
+    Path glare;
+    glare.startNewSubPath(0.0f, 0.0f);
+    glare.lineTo(w * 0.58f, 0.0f);
+    glare.lineTo(w * 0.28f, h);
+    glare.lineTo(0.0f, h);
+    glare.closeSubPath();
+
+    ColourGradient glareGrad(Colours::white.withAlpha(0.09f), 0.0f, 0.0f,
+                             Colours::white.withAlpha(0.01f), w * 0.4f, h, false);
+    g.setGradientFill(glareGrad);
+    g.fillPath(glare);
+}
+
 void EnvDisplay::paint(Graphics &g) {
+    float fw = (float)getWidth();
+    float fh = (float)getHeight();
     int h = getHeight();
+
+    drawVintageLedScreenBackground(g, fw, fh);
 
     double d[4];
     double keyoff = 0.0;
@@ -159,68 +195,70 @@ void EnvDisplay::paint(Graphics &g) {
     keyoff += 10.0;
     double w = getWidth() / (keyoff + release);
 
-    g.setColour(Colour(0xF0000000));
-    g.fillRoundedRectangle (keyoff*w, 0.0f, (float) getWidth(), (float) getHeight(), 1.0f);
+    // Zona di release leggermente più scura
+    g.setColour(Colours::black.withAlpha(0.35f));
+    g.fillRect((float)(keyoff * w), 0.0f, fw - (float)(keyoff * w), fh);
+    g.setColour(Colour(0xff39ff14).withAlpha(0.25f));
+    g.drawVerticalLine((int)(keyoff * w), 0.0f, fh);
+
+    float x0 = 0.0f;
+    float y0 = (float)(h - h / 99.0 * levels[3]);
+    float x1 = (float)(d[0] * w);
+    float y1 = (float)(h - h / 99.0 * levels[0]);
+    float x2 = (float)((d[0] + d[1]) * w);
+    float y2 = (float)(h - h / 99.0 * levels[1]);
+    float x3 = (float)((d[0] + d[1] + d[2]) * w);
+    float y3 = (float)(h - h / 99.0 * levels[2]);
+    float x4 = (float)(keyoff * w);
+    float y4 = y3;
+    float x5 = (float)((d[0] + d[1] + d[2] + keyoff + d[3]) * w);
+    float y5 = y0;
+
+    Path linePath;
+    linePath.startNewSubPath(x0, y0);
+    linePath.lineTo(x1, y1);
+    linePath.lineTo(x2, y2);
+    linePath.lineTo(x3, y3);
+    linePath.lineTo(x4, y4);
+    linePath.lineTo(x5, y5);
+
+    Path fillPath(linePath);
+    fillPath.lineTo(fw, fh);
+    fillPath.lineTo(0.0f, fh);
+    fillPath.closeSubPath();
+
+    // Riempimento fosforo verde sfumato
+    ColourGradient envGrad(Colour(0xff39ff14).withAlpha(0.32f), 0.0f, 0.0f,
+                           Colour(0xff0b3d1e).withAlpha(0.05f), 0.0f, fh, false);
+    g.setGradientFill(envGrad);
+    g.fillPath(fillPath);
+
+    // Traccia LED luminosa con doppio passaggio (alone + nucleo)
+    g.setColour(Colour(0xff39ff14).withAlpha(0.35f));
+    g.strokePath(linePath, PathStrokeType(3.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour(Colour(0xff7dff66));
+    g.strokePath(linePath, PathStrokeType(1.4f, PathStrokeType::curved, PathStrokeType::rounded));
+
+    // Punto luminoso attivo (cursore fase EG)
+    float activeX = x0, activeY = y0;
+    if (vPos == 1) { activeX = x1; activeY = y1; }
+    else if (vPos == 2) { activeX = x2; activeY = y2; }
+    else if (vPos == 3) { activeX = x3; activeY = y3; }
+    else if (vPos == 4) { activeX = x4; activeY = y4; }
+
+    g.setColour(Colour(0xff39ff14).withAlpha(0.5f));
+    g.fillEllipse(activeX - 4.5f, activeY - 4.5f, 9.0f, 9.0f);
     g.setColour(Colours::white);
+    g.fillEllipse(activeX - 2.0f, activeY - 2.0f, 4.0f, 4.0f);
 
-    int x, y;
-
-    Path p;
-    p.startNewSubPath(0, 32);
-
-    // 0
-    x = 0;
-    y = h - h / 99.0 * levels[3];
-    p.lineTo(x, y);
-    if ( vPos == 0 || vPos == 1 ) {
-        g.fillEllipse(x-2, y-2, 4, 4);
-    }
-
-    // 1
-    x = d[0]*w;
-    y = h - h / 99.0 * levels[0];
-    p.lineTo( x, y );
-    if ( vPos == 1 || vPos == 2 ) {
-        g.fillEllipse(x-2, y-2, 4, 4);
-    }
-
-    // 2
-    x = (d[0]+d[1])*w;
-    y = h - h / 99.0 * levels[1];
-    p.lineTo( x, y );
-    if ( vPos == 2 || vPos == 3 ) {
-        g.fillEllipse(x-2, y-2, 4, 4);
-    }
-
-    // 3
-    x = (d[0]+d[1]+d[2])*w;
-    y = h - h / 99.0 * levels[2];
-    p.lineTo( x, y );
-    if ( vPos == 3 || vPos == 4) {
-        g.fillEllipse(x-2, y-2, 4, 4);
-    }
-
-    // 4
-    x = keyoff*w;
-    y = h - h / 99.0 * levels[2];
-    p.lineTo( x, y );
-    if ( vPos == 4 ) {
-        g.fillEllipse(x-2, y-2, 4, 4);
-    }
-
-    // 5
-    p.lineTo( (d[0]+d[1]+d[2]+keyoff+d[3])*w, h - h / 99.0 * levels[3] );
-
-    p.lineTo(96,32);
-    p.lineTo(0, 32);
-
-    g.setColour(DXLookNFeel::fillColour);
-    g.fillPath(p);
-
-    g.setColour(Colour(0xFFFFFFFF));
+    // Indicatore numerico fase
+    g.setColour(Colour(0xff7dff66));
+    g.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
     String len;
     len << ((int) vPos);
-    g.drawText(len, 5, 1, 72, 14, Justification::left, true);
+    g.drawText(len, 4, 1, 20, 12, Justification::left, true);
+
+    drawVintageLedGlassReflection(g, fw, fh);
 }
 
 PitchEnvDisplay::PitchEnvDisplay(DexedApvts &apvts) {
@@ -231,14 +269,16 @@ PitchEnvDisplay::PitchEnvDisplay(DexedApvts &apvts) {
 }
 
 void PitchEnvDisplay::paint(Graphics &g) {
-    g.setColour(juce::Colours::white);
+    float fw = (float)getWidth();
+    float fh = (float)getHeight();
+
+    drawVintageLedScreenBackground(g, fw, fh);
 
     float dist[4];
     float total = 0;
 
     int old = pitchenv_tab[levels[3]] + 128;
 
-    // find the scale
     for(int i=0;i<4;i++) {
         int nw = pitchenv_tab[levels[i]] + 128;
         dist[i] = ((float)abs(nw - old)) / pitchenv_rate[rates[i]];
@@ -251,17 +291,15 @@ void PitchEnvDisplay::paint(Graphics &g) {
         total = 4;
     }
 
-    float ratio =  96 / total;
+    float ratio = fw / total;
 
-    juce::Path p;
-    p.startNewSubPath(0, 32);
+    juce::Path linePath;
+    float x = 0.0f;
+    float y = 25.0f - (pitchenv_tab[levels[3]] + 128) / 10.0f;
+    linePath.startNewSubPath(0.0f, y);
 
-    int x = 0;
-    int y = 25 - (pitchenv_tab[levels[3]] + 128) / 10;
-    p.lineTo(0,y);
-
-    int dx = x;
-    int dy = y;
+    float dx = x;
+    float dy = y;
 
     int i;
     for(i=0;i<4;i++) {
@@ -271,8 +309,8 @@ void PitchEnvDisplay::paint(Graphics &g) {
         }
 
         x = dist[i] * ratio + x;
-        y = 25 - (pitchenv_tab[levels[i]] + 128) / 10;
-        p.lineTo(x, y);
+        y = 25.0f - (pitchenv_tab[levels[i]] + 128) / 10.0f;
+        linePath.lineTo(x, y);
     }
 
     if ( vPos == i ) {
@@ -280,11 +318,27 @@ void PitchEnvDisplay::paint(Graphics &g) {
         dy = y;
     }
 
-    p.lineTo(96,32);
-    p.lineTo(0, 32);
-    g.setColour(DXLookNFeel::fillColour);
-    g.fillPath(p);
+    juce::Path fillPath(linePath);
+    fillPath.lineTo(fw, fh);
+    fillPath.lineTo(0.0f, fh);
+    fillPath.closeSubPath();
 
+    // Riempimento fosforo ambra/verde per il Pitch EG
+    ColourGradient envGrad(Colour(0xffffb733).withAlpha(0.32f), 0.0f, 0.0f,
+                           Colour(0xff3d2605).withAlpha(0.05f), 0.0f, fh, false);
+    g.setGradientFill(envGrad);
+    g.fillPath(fillPath);
+
+    g.setColour(Colour(0xffff9d00).withAlpha(0.35f));
+    g.strokePath(linePath, PathStrokeType(3.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour(Colour(0xffffd166));
+    g.strokePath(linePath, PathStrokeType(1.4f, PathStrokeType::curved, PathStrokeType::rounded));
+
+    g.setColour(Colour(0xffffb733).withAlpha(0.55f));
+    g.fillEllipse(dx - 4.5f, dy - 4.5f, 9.0f, 9.0f);
     g.setColour(Colours::white);
-    g.fillEllipse(dx-2, dy-2, 4, 4);
+    g.fillEllipse(dx - 2.0f, dy - 2.0f, 4.0f, 4.0f);
+
+    drawVintageLedGlassReflection(g, fw, fh);
 }
+

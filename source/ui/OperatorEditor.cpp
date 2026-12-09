@@ -266,17 +266,21 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colours::white.withAlpha(0.07f));
     g.drawHorizontalLine(87, 10.0f, 277.0f);
 
-    // 5. Alloggiamento incassato per lo schermo inviluppo (EG)
-    g.setColour(Colour(0xff0c0d0f));
-    g.fillRoundedRectangle(12.0f, 92.0f, 134.0f, 44.0f, 3.0f);
-    g.setColour(Colours::white.withAlpha(0.12f));
-    g.drawRoundedRectangle(12.0f, 92.0f, 134.0f, 44.0f, 3.0f, 1.0f);
+    // 5. Cornice 3D incassata perfettamente attorno allo schermo inviluppo (EnvDisplay)
+    auto envRect = envDisplay->getBounds().toFloat().expanded(2.0f);
+    g.setColour(Colour(0xff07090a));
+    g.fillRoundedRectangle(envRect, 3.0f);
+    g.setColour(Colours::black.withAlpha(0.9f));
+    g.drawRoundedRectangle(envRect, 3.0f, 1.2f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawLine(envRect.getX() + 2.0f, envRect.getBottom() + 0.5f, envRect.getRight() - 2.0f, envRect.getBottom() + 0.5f, 1.0f);
 
-    // 6. Alloggiamento incassato per il display Frequenza (f =)
-    g.setColour(Colour(0xff0c0d0f));
-    g.fillRoundedRectangle(14.0f, 16.0f, 84.0f, 22.0f, 3.0f);
-    g.setColour(Colours::white.withAlpha(0.12f));
-    g.drawRoundedRectangle(14.0f, 16.0f, 84.0f, 22.0f, 3.0f, 1.0f);
+    // 6. Display Frequenza (f =) incassato nella posizione reale superiore
+    g.setColour(Colour(0xff080b0d));
+    g.fillRoundedRectangle(12.0f, 11.0f, 86.0f, 18.0f, 2.5f);
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.drawRoundedRectangle(12.0f, 11.0f, 86.0f, 18.0f, 2.5f, 0.8f);
+
 
     // 7. Serigrafie tecniche anni '80 ad alta nitidezza
     g.setFont(juce::Font(juce::FontOptions().withHeight(11.0f).withStyle("Bold")));
