@@ -95,7 +95,6 @@ DexedAudioProcessorEditor::~DexedAudioProcessorEditor() {
 
 //==============================================================================
 void DexedAudioProcessorEditor::paint (Graphics& g) {
-void DexedAudioProcessorEditor::paint (Graphics& g) {
     auto w = (float)getWidth();
     auto h = (float)getHeight();
 
@@ -114,6 +113,7 @@ void DexedAudioProcessorEditor::paint (Graphics& g) {
     g.setColour(Colours::black.withAlpha(0.75f));
     g.drawRect(0.0f, 0.0f, w, h, 2.0f);
 }
+
 
 
 void DexedAudioProcessorEditor::cartShow() {
