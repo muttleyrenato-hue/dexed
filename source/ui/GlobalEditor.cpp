@@ -360,11 +360,140 @@ GlobalEditor::~GlobalEditor() {
 
 //==============================================================================
 void GlobalEditor::paint(juce::Graphics& g) {
-    g.drawImage(background, 0, 0, 864, 144, 0, 0, 1728, 288);
-    g.drawImage(imageLight, 300, 70, 14, 14, 0, monoMode->getToggleState() ? 28 : 0, 28, 28);
-    g.drawImage(imageLight, 619, 102, 14, 14, 0, lfoSync->getToggleState() ? 28 : 0, 28, 28);
-    g.drawImage(imageLight, 705, 102, 14, 14, 0, oscSync->getToggleState() ? 28 : 0, 28, 28);
+    auto bounds = Rectangle<float>(2.0f, 2.0f, 860.0f, 140.0f);
+
+    // 1. Piastra metallica 3D inferiore (coerente con i 6 moduli operatore)
+    ColourGradient plateGrad(Colour(0xff272a30), 0.0f, bounds.getY(),
+                             Colour(0xff14161a), 0.0f, bounds.getBottom(), false);
+    g.setGradientFill(plateGrad);
+    g.fillRoundedRectangle(bounds, 5.0f);
+
+    // Smussatura 3D esterna
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
+    g.setColour(Colours::black.withAlpha(0.85f));
+    g.drawRoundedRectangle(bounds.expanded(1.0f), 5.5f, 1.2f);
+
+    // 2. Quattro viti agli angoli del pannello globale
+    auto drawScrew = [&g](float cx, float cy) {
+        g.setColour(Colours::black.withAlpha(0.85f));
+        g.fillEllipse(cx - 4.2f, cy - 4.2f, 8.4f, 8.4f);
+        ColourGradient screwGrad(Colour(0xff6b727d), cx - 2.5f, cy - 2.5f,
+                                 Colour(0xff1f2226), cx + 2.5f, cy + 2.5f, false);
+        g.setGradientFill(screwGrad);
+        g.fillEllipse(cx - 3.4f, cy - 3.4f, 6.8f, 6.8f);
+        g.setColour(Colour(0xff0d0e10));
+        g.drawLine(cx - 2.0f, cy - 1.5f, cx + 2.0f, cy + 1.5f, 1.1f);
+        g.drawLine(cx - 1.5f, cy + 2.0f, cx + 1.5f, cy - 2.0f, 1.1f);
+    };
+    drawScrew(10.0f, 10.0f);
+    drawScrew(854.0f, 10.0f);
+    drawScrew(10.0f, 134.0f);
+    drawScrew(854.0f, 134.0f);
+
+    // 3. Linee verticali incise tra le sezioni (Master | Algo | LFO | Pitch EG)
+    auto drawDivider = [&g](int xPos) {
+        g.setColour(Colours::black.withAlpha(0.65f));
+        g.drawVerticalLine(xPos, 10.0f, 134.0f);
+        g.setColour(Colours::white.withAlpha(0.07f));
+        g.drawVerticalLine(xPos + 1, 10.0f, 134.0f);
+    };
+    drawDivider(324);
+    drawDivider(550);
+    drawDivider(726);
+
+    // 4. Logo Vintage stile anni '80 in alto a sinistra
+    g.setColour(Colour(0xff00e5a8));
+    g.setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
+    g.drawText("DEXED-80", 20, 8, 110, 20, Justification::left, false);
+    g.setColour(Colour(0xff8e99a8));
+    g.setFont(juce::Font(juce::FontOptions().withHeight(9.5f).withStyle("Bold")));
+    g.drawText("DIGITAL FM SYNTHESIZER", 20, 26, 155, 12, Justification::left, false);
+
+    // 5. Alloggiamento incassato Display LCD/LED principale (**. INIT VOICE)
+    g.setColour(Colour(0xff06120c));
+    g.fillRoundedRectangle(18.0f, 44.0f, 134.0f, 26.0f, 3.0f);
+    g.setColour(Colours::black.withAlpha(0.9f));
+    g.drawRoundedRectangle(18.0f, 44.0f, 134.0f, 26.0f, 3.0f, 1.2f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawLine(20.0f, 70.5f, 150.0f, 70.5f, 1.0f);
+
+    // 6. Alloggiamento incassato Display Algoritmo (centro)
+    auto algoRect = algoDisplay->getBounds().toFloat().expanded(2.0f);
+    g.setColour(Colour(0xff07130d));
+    g.fillRoundedRectangle(algoRect, 3.5f);
+    g.setColour(Colours::black.withAlpha(0.9f));
+    g.drawRoundedRectangle(algoRect, 3.5f, 1.2f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawLine(algoRect.getX() + 2.0f, algoRect.getBottom() + 0.5f, algoRect.getRight() - 2.0f, algoRect.getBottom() + 0.5f, 1.0f);
+
+    // 7. Alloggiamento incassato Pitch EG Display (destra)
+    auto pitchRect = pitchEnvDisplay->getBounds().toFloat().expanded(2.0f);
+    g.setColour(Colour(0xff07130d));
+    g.fillRoundedRectangle(pitchRect, 3.0f);
+    g.setColour(Colours::black.withAlpha(0.9f));
+    g.drawRoundedRectangle(pitchRect, 3.0f, 1.2f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawLine(pitchRect.getX() + 2.0f, pitchRect.getBottom() + 0.5f, pitchRect.getRight() - 2.0f, pitchRect.getBottom() + 0.5f, 1.0f);
+
+    // 8. Serigrafie tecniche anni '80 sezione globale
+    g.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
+    g.setColour(Colour(0xffcfd6e0));
+
+    // Sezione sinistra (Master / Filter / Tune)
+    g.drawText("Cutoff", 229, 43, 44, 12, Justification::centred, false);
+    g.drawText("Reso", 273, 43, 44, 12, Justification::centred, false);
+    g.drawText("Tune", 156, 94, 42, 12, Justification::centred, false);
+    g.drawText("Transpose", 196, 94, 48, 12, Justification::centred, false);
+    g.drawText("Mono", 252, 88, 44, 12, Justification::centred, false);
+
+    // Sezione centrale (Algorithm & Feedback)
+    g.drawText("Algorithm", 335, 14, 152, 13, Justification::centred, false);
+    g.drawText("Feedback", 493, 115, 50, 12, Justification::centred, false);
+
+    // Sezione LFO
+    g.setColour(Colour(0xff00e5a8));
+    g.drawText("LFO", 564, 12, 40, 14, Justification::left, false);
+    g.setColour(Colour(0xffcfd6e0));
+    g.drawText("Speed", 560, 84, 42, 12, Justification::centred, false);
+    g.drawText("Delay", 600, 84, 40, 12, Justification::centred, false);
+    g.drawText("PM Depth", 640, 84, 46, 12, Justification::centred, false);
+    g.drawText("AM Depth", 682, 84, 46, 12, Justification::centred, false);
+    g.drawText("P Mod Sens", 654, 39, 58, 12, Justification::centred, false);
+    g.drawText("Sync", 565, 122, 48, 12, Justification::centred, false);
+    g.drawText("Key Sync", 650, 122, 48, 12, Justification::centred, false);
+
+    // Sezione Pitch EG (destra)
+    g.setColour(Colour(0xffffb733));
+    g.drawText("Pitch EG", 734, 12, 50, 14, Justification::left, false);
+    g.setColour(Colour(0xff8e99a8));
+    g.drawText("Level", 736, 44, 122, 12, Justification::centred, false);
+    g.drawText("Rate", 736, 129, 122, 12, Justification::centred, false);
+
+    // 9. Tre LED fisici reali (Mono, LFO Sync, Osc Sync)
+    auto drawLed = [&g](float lx, float ly, bool active) {
+        g.setColour(Colour(0xff090a0c));
+        g.fillEllipse(lx - 1.0f, ly - 1.0f, 14.0f, 14.0f);
+        if (active)
+        {
+            g.setColour(Colour(0xff00ff66).withAlpha(0.4f));
+            g.fillEllipse(lx - 3.0f, ly - 3.0f, 18.0f, 18.0f);
+            g.setColour(Colour(0xff39ff14));
+            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.setColour(Colours::white.withAlpha(0.8f));
+            g.fillEllipse(lx + 3.5f, ly + 3.5f, 3.0f, 3.0f);
+        }
+        else
+        {
+            g.setColour(Colour(0xff12331b));
+            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+        }
+    };
+    drawLed(301.0f, 71.0f, monoMode->getToggleState());
+    drawLed(620.0f, 103.0f, lfoSync->getToggleState());
+    drawLed(706.0f, 103.0f, oscSync->getToggleState());
 }
+
 
 void GlobalEditor::resized() {
 }

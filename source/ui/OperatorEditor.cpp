@@ -275,15 +275,14 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colours::white.withAlpha(0.16f));
     g.drawLine(envRect.getX() + 2.0f, envRect.getBottom() + 0.5f, envRect.getRight() - 2.0f, envRect.getBottom() + 0.5f, 1.0f);
 
-    // 6. Display Frequenza (f =) incassato nella posizione reale superiore
-    g.setColour(Colour(0xff080b0d));
-    g.fillRoundedRectangle(12.0f, 11.0f, 86.0f, 18.0f, 2.5f);
-    g.setColour(Colours::white.withAlpha(0.14f));
-    g.drawRoundedRectangle(12.0f, 11.0f, 86.0f, 18.0f, 2.5f, 0.8f);
-
+    // 6. Display Frequenza (f =) incassato e centrato sulla scritta reale
+    g.setColour(Colour(0xff07130d));
+    g.fillRoundedRectangle(18.0f, 12.0f, 88.0f, 16.0f, 2.5f);
+    g.setColour(Colours::white.withAlpha(0.16f));
+    g.drawRoundedRectangle(18.0f, 12.0f, 88.0f, 16.0f, 2.5f, 0.8f);
 
     // 7. Serigrafie tecniche anni '80 ad alta nitidezza
-    g.setFont(juce::Font(juce::FontOptions().withHeight(11.0f).withStyle("Bold")));
+    g.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
     g.setColour(Colour(0xffcfd6e0));
 
     // Etichette riga superiore
@@ -291,14 +290,14 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.drawText("Fixed", 174, 8, 46, 14, Justification::centred, false);
 
     // Etichette manopole frequenza
-    g.drawText("Tune", 8, 71, 36, 13, Justification::centred, false);
-    g.drawText("Coarse", 43, 71, 42, 13, Justification::centred, false);
-    g.drawText("Fine", 84, 71, 36, 13, Justification::centred, false);
+    g.drawText("Tune", 8, 72, 36, 12, Justification::centred, false);
+    g.drawText("Coarse", 43, 72, 42, 12, Justification::centred, false);
+    g.drawText("Fine", 84, 72, 36, 12, Justification::centred, false);
 
     // Etichette modulazione e livello
-    g.drawText("A Mod Sens", 122, 42, 56, 13, Justification::centred, false);
-    g.drawText("Key Vel", 178, 42, 48, 13, Justification::centred, false);
-    g.drawText("Level", 228, 42, 48, 13, Justification::centred, false);
+    g.drawText("A Mod Sens", 122, 43, 56, 12, Justification::centred, false);
+    g.drawText("Key Vel", 178, 43, 48, 12, Justification::centred, false);
+    g.drawText("Level", 228, 43, 48, 12, Justification::centred, false);
 
     // Etichette Inviluppo (EG)
     g.setColour(Colour(0xff8e99a8));
@@ -311,14 +310,15 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colour(0xff8e99a8));
     g.drawText("EG Rate", 14, 198, 130, 12, Justification::centred, false);
 
-    // Etichette Keyboard Scaling (sezione destra)
+    // Etichette Keyboard Scaling (allineate senza sovrapposizioni)
     g.setColour(Colour(0xffcfd6e0));
-    g.drawText("Breakpoint", 184, 92, 64, 12, Justification::centred, false);
-    g.drawText("L Depth", 148, 139, 44, 12, Justification::centred, false);
-    g.drawText("R Depth", 238, 139, 44, 12, Justification::centred, false);
-    g.drawText("Rate Scaling", 184, 148, 64, 12, Justification::centred, false);
-    g.drawText("L Curve", 148, 198, 44, 12, Justification::centred, false);
-    g.drawText("R Curve", 238, 198, 44, 12, Justification::centred, false);
+    g.drawText("Breakpoint", 184, 118, 64, 12, Justification::centred, false);
+    g.drawText("L Depth", 147, 139, 46, 12, Justification::centred, false);
+    g.drawText("R Depth", 237, 139, 46, 12, Justification::centred, false);
+    g.drawText("Rate Scaling", 182, 156, 68, 12, Justification::centred, false);
+    g.drawText("L Curve", 147, 198, 46, 12, Justification::centred, false);
+    g.drawText("R Curve", 237, 198, 46, 12, Justification::centred, false);
+
 
     // 8. Numero Operatore illuminato in alto a destra
     if (opSwitch->getToggleState())
