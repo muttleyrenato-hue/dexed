@@ -295,6 +295,10 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     storeButton->setExplicitFocusOrder(4);
     storeButton->setButtonText(TRANS("STORE"));
     storeButton->setBounds(270, 109, 50, 30);
+ envButton.reset(new juce::TextButton("envButton"));
+ addAndMakeVisible(envButton.get());
+ envButton->setButtonText(TRANS("ENV"));
+ envButton->setBounds(154, 12, 34, 28);
 
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());
@@ -353,6 +357,7 @@ GlobalEditor::~GlobalEditor() {
     parmButton = nullptr;
     cartButton = nullptr;
     storeButton = nullptr;
+ envButton = nullptr;
     monoMode = nullptr;
     programSelector = nullptr;
     aboutButton = nullptr;

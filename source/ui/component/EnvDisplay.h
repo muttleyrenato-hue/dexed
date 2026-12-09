@@ -2,6 +2,7 @@
 
 #include "parameter/DexedApvts.h"
 #include "../util/CachedParameter.h"
+double getEnvDuration(int p_rate, int p_level_l, int p_level_r);
 
 class EnvDisplay : public juce::Component {
     CachedParameter<int> rates[4];

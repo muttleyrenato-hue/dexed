@@ -59,6 +59,7 @@ public:
     std::unique_ptr<juce::TextButton> parmButton;
     std::unique_ptr<juce::TextButton> cartButton;
     std::unique_ptr<juce::TextButton> storeButton;
+std::unique_ptr<juce::TextButton> envButton;
 
 private:
     //[UserVariables]   -- You can add your own custom variables in this section.

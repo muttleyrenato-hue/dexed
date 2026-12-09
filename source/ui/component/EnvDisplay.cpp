@@ -125,8 +125,11 @@ static double getDuration(int p_rate, int p_level_l, int p_level_r) {
     double duration=duration_table[p_rate];
 
     float* percent_table =(p_level_r>p_level_l) ? EG_rate_rise_percent  : EG_rate_decay_percent;
-    duration *= fabs(percent_table[p_level_r]-percent_table[p_level_l]);
-    return duration;
+duration *= fabs(percent_table[p_level_r]-percent_table[p_level_l]);
+return duration;
+}
+double getEnvDuration(int p_rate, int p_level_l, int p_level_r) {
+return getDuration(p_rate, p_level_l, p_level_r);
 }
 
 EnvDisplay::EnvDisplay(DexedApvts &apvts, int op) {

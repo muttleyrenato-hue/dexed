@@ -23,6 +23,7 @@
 #include "../JuceLibraryCode/JuceHeader.h"
 #include "PluginProcessor.h"
 #include "OperatorEditor.h"
+#include  "component/EnvelopeEditorComponent.h"
 #include "GlobalEditor.h"
 #include "component/DXComponents.h"
 #include "DXLookNFeel.h"
@@ -38,8 +39,12 @@ class DexedAudioProcessorEditor  : public AudioProcessorEditor, public ComboBox:
     MidiKeyboardComponent midiKeyboard;
 
     GlobalEditor global;
-    std::unique_ptr<OperatorEditor> operators[6];
-    Colour background;
+std::unique_ptr<OperatorEditor> operators[6];
+std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
+bool showEnvelopes = false;
+Colour background;
+std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
+bool showEnvelopes = false;
 
     CartManager cartManager;
 
@@ -50,6 +55,7 @@ class DexedAudioProcessorEditor  : public AudioProcessorEditor, public ComboBox:
     std::unique_ptr<juce::DialogWindow> dexedParameterDialog;
     std::unique_ptr<FileChooser> fileChooser;
     void resetSize();
+void toggleEnvView();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);
     void storeProgramResponse(AlertWindow *dialog, int response, Cartridge destSysex, File externalFile, bool hasExternalFile);

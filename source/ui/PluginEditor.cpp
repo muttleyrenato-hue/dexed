@@ -68,10 +68,21 @@ DexedAudioProcessorEditor::DexedAudioProcessorEditor (DexedAudioProcessor* owner
     // The global component
     frameComponent.addAndMakeVisible(&global);
     global.setBounds(2,436,864,144);
+ 
+ // ENVELOPE EDITOR
+ envelopeEditor = std::make_unique<EnvelopeEditorComponent>(processor->apvts);
+ frameComponent.addAndMakeVisible(envelopeEditor.get());
+ envelopeEditor->setVisible(false);
     global.cartButton->onClick = [this]() { cartShow(); };
     global.parmButton->onClick = [this]() { parmShow(); };
     global.initButton->onClick = [this]() { initProgram(); };
     global.storeButton->onClick = [this]() { storeProgram(); };
+ global.envButton->onClick = [this]() { toggleEnvView(); };
+ // ENVELOPE EDITOR (sostituisce i 6 operatori)
+ envelopeEditor = std::make_unique<EnvelopeEditorComponent>(processor->apvts);
+ frameComponent.addAndMakeVisible(envelopeEditor.get());
+ envelopeEditor->setBounds(2, 1, 863, 435);
+ envelopeEditor->setVisible(false);
 
     rebuildProgramCombobox();
     global.programs->addListener(this);
@@ -588,6 +599,12 @@ bool DexedAudioProcessorEditor::keyPressed(const KeyPress& key, Component* origi
     return false;
 }
 
+void DexedAudioProcessorEditor::toggleEnvView() {
+showEnvelopes = !showEnvelopes;
+for (int i=0;i<6;i++)
+operators[i]->setVisible(!showEnvelopes);
+envelopeEditor->setVisible(showEnvelopes);
+}
 void DexedAudioProcessorEditor::resetSize() {
     float factor = processor->getZoomFactor();
     setSize(WINDOW_SIZE_X * factor, (processor->showKeyboard ? WINDOW_SIZE_Y : WINDOW_SIZE_Y - 94) * factor);
