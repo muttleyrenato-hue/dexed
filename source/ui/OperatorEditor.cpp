@@ -275,19 +275,22 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colours::white.withAlpha(0.16f));
     g.drawLine(envRect.getX() + 2.0f, envRect.getBottom() + 0.5f, envRect.getRight() - 2.0f, envRect.getBottom() + 0.5f, 1.0f);
 
-    // 6. Display Frequenza (f =) incassato e centrato sulla scritta reale
+    // 6. Display Frequenza (f =) centrato esattamente sotto la scritta (Freccia 1)
+    auto freqRect = Rectangle<float>(20.0f, 12.0f, 84.0f, 18.0f);
     g.setColour(Colour(0xff07130d));
-    g.fillRoundedRectangle(18.0f, 12.0f, 88.0f, 16.0f, 2.5f);
+    g.fillRoundedRectangle(freqRect, 2.5f);
+    g.setColour(Colours::black.withAlpha(0.9f));
+    g.drawRoundedRectangle(freqRect, 2.5f, 1.0f);
     g.setColour(Colours::white.withAlpha(0.16f));
-    g.drawRoundedRectangle(18.0f, 12.0f, 88.0f, 16.0f, 2.5f, 0.8f);
+    g.drawLine(freqRect.getX() + 2.0f, freqRect.getBottom() + 0.5f, freqRect.getRight() - 2.0f, freqRect.getBottom() + 0.5f, 0.8f);
 
     // 7. Serigrafie tecniche anni '80 ad alta nitidezza
     g.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
     g.setColour(Colour(0xffcfd6e0));
 
     // Etichette riga superiore
-    g.drawText("Ratio", 104, 8, 46, 14, Justification::centred, false);
-    g.drawText("Fixed", 174, 8, 46, 14, Justification::centred, false);
+    g.drawText("Ratio", 108, 8, 46, 14, Justification::centred, false);
+    g.drawText("Fixed", 178, 8, 46, 14, Justification::centred, false);
 
     // Etichette manopole frequenza
     g.drawText("Tune", 8, 72, 36, 12, Justification::centred, false);
@@ -310,14 +313,14 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.setColour(Colour(0xff8e99a8));
     g.drawText("EG Rate", 14, 198, 130, 12, Justification::centred, false);
 
-    // Etichette Keyboard Scaling (allineate senza sovrapposizioni)
+    // Etichette Keyboard Scaling (Freccia 4: rimosso L/R da Curve per non toccare la vite)
     g.setColour(Colour(0xffcfd6e0));
     g.drawText("Breakpoint", 184, 118, 64, 12, Justification::centred, false);
     g.drawText("L Depth", 147, 139, 46, 12, Justification::centred, false);
     g.drawText("R Depth", 237, 139, 46, 12, Justification::centred, false);
     g.drawText("Rate Scaling", 182, 156, 68, 12, Justification::centred, false);
-    g.drawText("L Curve", 147, 198, 46, 12, Justification::centred, false);
-    g.drawText("R Curve", 237, 198, 46, 12, Justification::centred, false);
+    g.drawText("Curve", 147, 198, 46, 12, Justification::centred, false);
+    g.drawText("Curve", 237, 198, 46, 12, Justification::centred, false);
 
 
     // 8. Numero Operatore illuminato in alto a destra

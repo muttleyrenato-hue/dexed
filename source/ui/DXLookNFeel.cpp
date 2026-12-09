@@ -402,70 +402,79 @@ void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMou
     }
 }
 
-void DXLookNFeel::drawButtonBackground(Graphics& g, Button& button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown)
-{
-    auto bounds = button.getLocalBounds().toFloat().reduced(1.0f);
-    float offset = isButtonDown ? 1.5f : 0.0f;
+void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown) {
+    // Tasti a membrana piatta compatti stile Yamaha DX7 (Freccia 3)
+    auto bounds = button.getLocalBounds().toFloat().reduced(3.5f, 4.0f);
+    float offset = isButtonDown ? 1.0f : 0.0f;
 
-    // Ombra del tasto fisico
-    if (!isButtonDown)
-    {
-        g.setColour(Colours::black.withAlpha(0.7f));
-        g.fillRoundedRectangle(bounds.translated(1.5f, 2.0f), 3.5f);
-    }
+    // Alloggiamento incassato sullo chassis
+    g.setColour(Colour(0xff090a0d));
+    g.fillRoundedRectangle(bounds.expanded(1.2f), 3.0f);
 
     auto btnRect = bounds.translated(offset, offset);
 
-    // Colore base stile tasti a membrana DX7 (Verde acqua o Grigio antracite)
-    Colour baseCol = Colour(0xff2c3539);
-    if (isMouseOverButton) baseCol = baseCol.brighter(0.15f);
+    // Colori iconici DX7: Turchese per CART/INIT, Violetta/Malva per PARM/STORE
+    String txt = button.getButtonText().toUpperCase();
+    Colour baseCol = Colour(0xff007a78); // Verde acqua / Turchese DX7
+    if (txt.contains("PARM") || txt.contains("STORE"))
+        baseCol = Colour(0xff6b3e75);    // Violetta / Malva DX7
+    else if (txt.contains("OPT"))
+        baseCol = Colour(0xff2c313a);    // Antracite per Options
 
-    ColourGradient grad(baseCol.brighter(0.25f), 0, btnRect.getY(),
-                        baseCol.darker(0.35f), 0, btnRect.getBottom(), false);
+    if (isMouseOverButton) baseCol = baseCol.brighter(0.16f);
+    if (isButtonDown) baseCol = baseCol.darker(0.18f);
+
+    ColourGradient grad(baseCol.brighter(0.18f), 0, btnRect.getY(),
+                        baseCol.darker(0.28f), 0, btnRect.getBottom(), false);
     g.setGradientFill(grad);
-    g.fillRoundedRectangle(btnRect, 3.5f);
+    g.fillRoundedRectangle(btnRect, 2.5f);
 
-    // Smussatura superiore lucida (effetto plastica anni '80)
-    g.setColour(Colours::white.withAlpha(isButtonDown ? 0.1f : 0.28f));
-    g.drawRoundedRectangle(btnRect.reduced(0.5f), 3.0f, 1.0f);
+    // Riflesso lucido (gloss) sulla membrana plastica
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.fillRoundedRectangle(btnRect.getX() + 1.0f, btnRect.getY() + 1.0f, btnRect.getWidth() - 2.0f, btnRect.getHeight() * 0.42f, 1.5f);
+
+    // Bordo incassato nitido
+    g.setColour(Colours::white.withAlpha(isButtonDown ? 0.12f : 0.30f));
+    g.drawRoundedRectangle(btnRect, 2.5f, 0.9f);
 }
 
 void DXLookNFeel::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
                                    float sliderPos, float minSliderPos, float maxSliderPos,
                                    const Slider::SliderStyle style, Slider& slider)
 {
-    // Binario incassato 3D
-    float trackH = 6.0f;
+    // Binario sottile incassato per Rate Scaling (Freccia 2)
+    float trackH = 4.0f;
     float trackY = y + height * 0.5f - trackH * 0.5f;
-    g.setColour(Colour(0xff0b0c0e));
-    g.fillRoundedRectangle((float)x + 4.0f, trackY, (float)width - 8.0f, trackH, 2.0f);
-    g.setColour(Colours::white.withAlpha(0.12f));
-    g.drawLine((float)x + 4.0f, trackY + trackH, (float)x + width - 4.0f, trackY + trackH, 1.0f);
+    g.setColour(Colour(0xff07080a));
+    g.fillRoundedRectangle((float)x + 3.0f, trackY, (float)width - 6.0f, trackH, 1.5f);
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.drawLine((float)x + 3.0f, trackY + trackH, (float)x + width - 3.0f, trackY + trackH, 0.8f);
 
-    // Cursore (Fader) 3D metallico con linea centrale
-    float thumbW = 16.0f;
-    float thumbH = 22.0f;
-    float thumbX = jlimit((float)x, (float)(x + width - thumbW), sliderPos - thumbW * 0.5f);
+    // Cursore compatto in alluminio tornito (ridotto per non toccare le manopole)
+    float thumbW = 9.0f;
+    float thumbH = 14.0f;
+    float thumbX = jlimit((float)x + 2.0f, (float)(x + width - thumbW - 2.0f), sliderPos - thumbW * 0.5f);
     float thumbY = y + height * 0.5f - thumbH * 0.5f;
     Rectangle<float> thumb(thumbX, thumbY, thumbW, thumbH);
 
     // Ombra cursore
-    g.setColour(Colours::black.withAlpha(0.65f));
-    g.fillRoundedRectangle(thumb.translated(2.0f, 2.5f), 2.0f);
+    g.setColour(Colours::black.withAlpha(0.75f));
+    g.fillRoundedRectangle(thumb.translated(1.5f, 1.8f), 1.5f);
 
     // Corpo cursore
-    ColourGradient faderGrad(Colour(0xff5a5e66), thumb.getX(), thumb.getY(),
-                             Colour(0xff1e2024), thumb.getRight(), thumb.getBottom(), false);
+    ColourGradient faderGrad(Colour(0xff686e78), thumb.getX(), thumb.getY(),
+                             Colour(0xff1e2126), thumb.getRight(), thumb.getBottom(), false);
     g.setGradientFill(faderGrad);
-    g.fillRoundedRectangle(thumb, 2.0f);
+    g.fillRoundedRectangle(thumb, 1.5f);
 
-    g.setColour(Colours::white.withAlpha(0.3f));
-    g.drawRoundedRectangle(thumb, 2.0f, 1.0f);
+    g.setColour(Colours::white.withAlpha(0.32f));
+    g.drawRoundedRectangle(thumb, 1.5f, 0.8f);
 
-    // Linea indicatrice centrale bianca
+    // Tacca centrale luminosa
     g.setColour(Colour(0xffffb733));
-    g.fillRect(thumb.getCentreX() - 1.0f, thumb.getY() + 2.0f, 2.0f, thumb.getHeight() - 4.0f);
+    g.fillRect(thumb.getCentreX() - 0.8f, thumb.getY() + 2.0f, 1.6f, thumb.getHeight() - 4.0f);
 }
+
 
 void DXLookNFeel::positionComboBoxText(ComboBox& box, Label& label) {
     ComboBox *src = &box;

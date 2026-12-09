@@ -463,9 +463,9 @@ void GlobalEditor::paint(juce::Graphics& g) {
     g.drawText("Sync", 565, 122, 48, 12, Justification::centred, false);
     g.drawText("Key Sync", 650, 122, 48, 12, Justification::centred, false);
 
-    // Sezione Pitch EG (destra)
+    // Sezione Pitch EG (spostata a sinistra per non toccare lo schermo - Freccia 5)
     g.setColour(Colour(0xffffb733));
-    g.drawText("Pitch EG", 734, 12, 50, 14, Justification::left, false);
+    g.drawText("Pitch EG", 729, 17, 22, 24, Justification::centred, true);
     g.setColour(Colour(0xff8e99a8));
     g.drawText("Level", 736, 44, 122, 12, Justification::centred, false);
     g.drawText("Rate", 736, 129, 122, 12, Justification::centred, false);
