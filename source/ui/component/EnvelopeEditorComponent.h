@@ -1,5 +1,5 @@
 #pragma once
-#include "../PluginProcessor.h"
+#include "../../PluginProcessor.h"
 
 class EnvelopePanel : public juce::Component, public juce::Timer {
 public:
