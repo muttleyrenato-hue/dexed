@@ -1,5 +1,7 @@
 #include "EnvelopeEditorComponent.h"
 #include "EnvDisplay.h"
+#include "../DXLookNFeel.h"
+#include "parameter/Model.h"
 
 static const Colour ENV_COLORS[6] = {
     Colour(0xff39ff14), // OP1 verde

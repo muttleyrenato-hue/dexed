@@ -32,9 +32,9 @@ juce_add_plugin("${BaseTargetName}"
         COPY_PLUGIN_AFTER_BUILD TRUE
 )
 
-clap_juce_extensions_plugin(TARGET ${BaseTargetName}
-        CLAP_ID "com.digital-suburban.dexed"
-        CLAP_FEATURES instrument FM DX7)
+#clap_juce_extensions_plugin(TARGET ${BaseTargetName}
+#CLAP_ID "com.digital-suburban.dexed"
+#CLAP_FEATURES instrument FM DX7)
 
 juce_generate_juce_header(${PROJECT_NAME})
 
