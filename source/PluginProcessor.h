@@ -23,7 +23,7 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 
-//#include "clap-juce-extensions/clap-juce-extensions.h"
+////#include "clap-juce-extensions/clap-juce-extensions.h"
 
 #include "msfa/controllers.h"
 #include "msfa/dx7note.h"

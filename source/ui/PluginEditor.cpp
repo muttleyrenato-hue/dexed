@@ -70,9 +70,10 @@ DexedAudioProcessorEditor::DexedAudioProcessorEditor (DexedAudioProcessor* owner
     global.setBounds(2,436,864,144);
  
  // ENVELOPE EDITOR
- envelopeEditor = std::make_unique<EnvelopeEditorComponent>(processor->parameters);
- frameComponent.addAndMakeVisible(envelopeEditor.get());
- envelopeEditor->setVisible(false);
+envelopeEditor = std::make_unique<EnvelopeEditorComponent>(processor->parameters);
+frameComponent.addAndMakeVisible(envelopeEditor.get());
+envelopeEditor->setBounds(2, 1, 863, 435);
+envelopeEditor->setVisible(false);
     global.cartButton->onClick = [this]() { cartShow(); };
     global.parmButton->onClick = [this]() { parmShow(); };
     global.initButton->onClick = [this]() { initProgram(); };
