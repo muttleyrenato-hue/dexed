@@ -24,10 +24,12 @@ private:
     DXSlider* envSliders[8];
 };
 
-class EnvelopeEditorComponent : public juce::Component {
+class EnvelopeEditorComponent : public juce::Component, public juce::Timer {
 public:
     EnvelopeEditorComponent(DexedAudioProcessor &processor);
+    ~EnvelopeEditorComponent() override;
     void resized() override;
+    void timerCallback() override;
 private:
     std::unique_ptr<EnvelopePanel> panels[6];
 };

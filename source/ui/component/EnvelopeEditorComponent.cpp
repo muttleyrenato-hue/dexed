@@ -173,6 +173,15 @@ EnvelopeEditorComponent::EnvelopeEditorComponent(DexedAudioProcessor &processor)
         panels[i] = std::make_unique<EnvelopePanel>(processor, i);
         addAndMakeVisible(panels[i].get());
     }
+    startTimer(30);
+}
+EnvelopeEditorComponent::~EnvelopeEditorComponent() {
+    stopTimer();
+}
+void EnvelopeEditorComponent::timerCallback() {
+    if (!isVisible()) return;
+    for (int i=0; i<6; i++)
+        panels[i]->repaint();
 }
 
 void EnvelopeEditorComponent::resized() {
