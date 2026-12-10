@@ -70,7 +70,7 @@ DexedAudioProcessorEditor::DexedAudioProcessorEditor (DexedAudioProcessor* owner
     global.setBounds(2,436,864,144);
  
  // ENVELOPE EDITOR
-envelopeEditor = std::make_unique<EnvelopeEditorComponent>(processor->parameters);
+envelopeEditor = std::make_unique<EnvelopeEditorComponent>(*processor);
 frameComponent.addAndMakeVisible(envelopeEditor.get());
 envelopeEditor->setBounds(2, 1, 863, 435);
 envelopeEditor->setVisible(false);

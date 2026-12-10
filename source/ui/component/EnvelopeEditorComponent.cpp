@@ -1,5 +1,6 @@
 #include "EnvelopeEditorComponent.h"
 #include "EnvDisplay.h"
+#include "../../PluginProcessor.h"
 #include "../DXLookNFeel.h"
 #include "parameter/Model.h"
 
@@ -37,21 +38,54 @@ static void drawLedGlassReflection(Graphics& g, float w, float h) {
     g.fillPath(glare);
 }
 
-EnvelopePanel::EnvelopePanel(DexedApvts &apvts, int opIndex) : opIndex(opIndex) {
+EnvelopePanel::EnvelopePanel(DexedAudioProcessor &processor, int opIndex)
+    : processor(processor), opIndex(opIndex) {
     for (int i=0; i<4; i++) {
-        rates[i].referTo(apvts, IDs::egRate.op(opIndex).idx(i).name);
-        levels[i].referTo(apvts, IDs::egLevel.op(opIndex).idx(i).name);
+        rates[i].referTo(processor.parameters, IDs::egRate.op(opIndex).idx(i).name);
+        levels[i].referTo(processor.parameters, IDs::egLevel.op(opIndex).idx(i).name);
         for (int op=0; op<6; op++) {
-            allRates[op][i].referTo(apvts, IDs::egRate.op(op).idx(i).name);
-            allLevels[op][i].referTo(apvts, IDs::egLevel.op(op).idx(i).name);
+            allRates[op][i].referTo(processor.parameters, IDs::egRate.op(op).idx(i).name);
+            allLevels[op][i].referTo(processor.parameters, IDs::egLevel.op(op).idx(i).name);
         }
     }
+    copyButton = std::make_unique<juce::TextButton>("C");
+    addAndMakeVisible(copyButton.get());
+    copyButton->onClick = [this]() { processor.copyToClipboard(opIndex); };
+    pasteButton = std::make_unique<juce::TextButton>("P");
+    addAndMakeVisible(pasteButton.get());
+    pasteButton->onClick = [this]() { processor.pasteEnvFromClipboard(opIndex); };
+    binder = std::make_unique<AudioComponentContainer>(*this, processor.parameters);
+    for (int i=0; i<4; i++) {
+        auto r = std::make_unique<DXSlider>(IDs::egRate.op(opIndex).idx(i).name);
+        r->setSliderStyle(juce::Slider::RotaryVerticalDrag);
+        r->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 30, 12);
+        r->setTooltip("EG Rate " + String(i+1));
+        envSliders[i] = r.get();
+        binder->addAndAttach(std::move(r));
+        auto l = std::make_unique<DXSlider>(IDs::egLevel.op(opIndex).idx(i).name);
+        l->setSliderStyle(juce::Slider::RotaryVerticalDrag);
+        l->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 30, 12);
+        l->setTooltip("EG Level " + String(i+1));
+        envSliders[i+4] = l.get();
+        binder->addAndAttach(std::move(l));
+    }
+}
+
+EnvelopePanel::~EnvelopePanel() {
+    binder->freeAttachments();
+}
+void EnvelopePanel::resized() {
+    copyButton->setBounds(getWidth()-52, 4, 22, 16);
+    pasteButton->setBounds(getWidth()-26, 4, 22, 16);
+    int colW = getWidth() / 8;
+    for (int i=0; i<8; i++)
+        envSliders[i]->setBounds(i*colW + 2, getHeight()-50, colW-4, 46);
 }
 
 void EnvelopePanel::paint(juce::Graphics &g) {
     float fw = (float)getWidth();
-    float fh = (float)getHeight();
-    int h = getHeight();
+    float fh = (float)getHeight() - 56.0f;
+    int h = (int)fh;
 
     drawLedScreenBackground(g, fw, fh);
 
@@ -134,9 +168,9 @@ void EnvelopePanel::paint(juce::Graphics &g) {
     drawLedGlassReflection(g, fw, fh);
 }
 
-EnvelopeEditorComponent::EnvelopeEditorComponent(DexedApvts &apvts) {
+EnvelopeEditorComponent::EnvelopeEditorComponent(DexedAudioProcessor &processor) {
     for (int i=0; i<6; i++) {
-        panels[i] = std::make_unique<EnvelopePanel>(apvts, i);
+        panels[i] = std::make_unique<EnvelopePanel>(processor, i);
         addAndMakeVisible(panels[i].get());
     }
 }
