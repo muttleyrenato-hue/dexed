@@ -50,10 +50,10 @@ EnvelopePanel::EnvelopePanel(DexedAudioProcessor &processor, int opIndex)
     }
     copyButton = std::make_unique<juce::TextButton>("C");
     addAndMakeVisible(copyButton.get());
-    copyButton->onClick = [this]() { processor.copyToClipboard(opIndex); };
+    copyButton->onClick = [this]() { this->processor.copyToClipboard(this->opIndex); };
     pasteButton = std::make_unique<juce::TextButton>("P");
     addAndMakeVisible(pasteButton.get());
-    pasteButton->onClick = [this]() { processor.pasteEnvFromClipboard(opIndex); };
+    pasteButton->onClick = [this]() { this->processor.pasteEnvFromClipboard(this->opIndex); };
     binder = std::make_unique<AudioComponentContainer>(*this, processor.parameters);
     for (int i=0; i<4; i++) {
         auto r = std::make_unique<DXSlider>(IDs::egRate.op(opIndex).idx(i).name);
