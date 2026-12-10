@@ -36,8 +36,7 @@ static float EG_rate_rise_duration[128] = {
 0.00300 ,0.00300 ,0.00300 ,0.00300 ,0.00300 ,
 0.00300 ,0.00300 ,0.00300 ,0.00300 ,0.00300 ,
 0.00300 ,0.00300 ,0.00300 ,0.00300 ,0.00300 ,
-0.00300 ,0.00300 ,0.00300 ,0.00300 ,0.00300 ,
-0.00300 ,0.00300 ,0.00300 };
+#inc0.00300 ,0.00300 ,0.00300 };lude "../../PluginProcessor.h"
 
 static float EG_rate_decay_duration[128] = {
 318.00000 ,283.75000 ,249.50000 ,215.25000 ,181.00000 ,
@@ -69,7 +68,7 @@ static float EG_rate_decay_duration[128] = {
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
-0.00800 ,0.00800 ,0.008......
+0.00800 ,0.00800 ,0.00800
 };
 
 static float EG_percent[128] = {
@@ -166,8 +165,8 @@ EnvelopePanel::EnvelopePanel(DexedAudioProcessor &proc, int opIndex)
         knobs[i].setTextBoxStyle(Slider::TextBoxBelow, false, 30, 12);
         knobs[i].setTooltip(String(rate ? "EG Rate " : "EG Level ") + String(idx+1));
         knobs[i].setValue(readParam(pname(rate, idx)), dontSendNotification);
-        knobs[i].onChange = [this, rate, idx]() {
-            writeParam(pname(rate, idx), (int)knobs[rate ? idx : idx+4].getValue());
+        knobs[i].onValueChange = [this, i]() {
+            writeParam(pname(i < 4, i % 4), (int)knobs[i].getValue());
         };
         addAndMakeVisible(knobs[i]);
     }
