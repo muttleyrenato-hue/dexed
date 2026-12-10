@@ -1,35 +1,30 @@
 #pragma once
-#include "parameter/DexedApvts.h"
-#include "../util/CachedParameter.h"
-#include "../util/AudioComponentContainer.h"
-#include "DXComponents.h"
+#include "../PluginProcessor.h"
 
-class DexedAudioProcessor;
-
-class EnvelopePanel : public juce::Component {
+class EnvelopePanel : public juce::Component, public juce::Timer {
 public:
-    EnvelopePanel(DexedAudioProcessor &processor, int opIndex);
+    EnvelopePanel(DexedAudioProcessor &proc, int opIndex);
+    ~EnvelopePanel() override;
     void paint(juce::Graphics &g) override;
     void resized() override;
-    ~EnvelopePanel() override;
+    void timerCallback() override;
 private:
-    DexedAudioProcessor &processor;
+    DexedAudioProcessor &proc;
     int opIndex;
-    CachedParameter<int> rates[4];
-    CachedParameter<int> levels[4];
-    CachedParameter<int> allRates[6][4];
-    CachedParameter<int> allLevels[6][4];
-    std::unique_ptr<juce::TextButton> copyButton, pasteButton;
-    std::unique_ptr<AudioComponentContainer> binder;
-    DXSlider* envSliders[8];
+    juce::Slider knobs[8];
+    juce::TextButton copyBtn{"C"};
+    juce::TextButton pasteBtn{"P"};
+    int  readParam(const juce::String &name) const;
+    void writeParam(const juce::String &name, int value);
+    juce::String pname(bool rate, int i) const;
+    void readEnv(int op, int r[4], int l[4]) const;
+    void points(const int r[4], const int l[4], float *xs, float *ys) const;
 };
 
-class EnvelopeEditorComponent : public juce::Component, public juce::Timer {
+class EnvelopeEditorComponent : public juce::Component {
 public:
-    EnvelopeEditorComponent(DexedAudioProcessor &processor);
-    ~EnvelopeEditorComponent() override;
+    EnvelopeEditorComponent(DexedAudioProcessor &proc);
     void resized() override;
-    void timerCallback() override;
 private:
     std::unique_ptr<EnvelopePanel> panels[6];
 };
