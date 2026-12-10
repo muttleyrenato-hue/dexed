@@ -23,7 +23,7 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 
-#include "clap-juce-extensions/clap-juce-extensions.h"
+//#include "clap-juce-extensions/clap-juce-extensions.h"
 
 #include "msfa/controllers.h"
 #include "msfa/dx7note.h"
@@ -71,7 +71,7 @@ class MidiCCHandler;
 //==============================================================================
 /**
 */
-class DexedAudioProcessor  : public AudioProcessor, public MidiInputCallback, public clap_juce_extensions::clap_properties
+class DexedAudioProcessor  : public AudioProcessor, public MidiInputCallback
 {
     static const int MAX_ACTIVE_NOTES = 16;
     ProcessorVoice voices[MAX_ACTIVE_NOTES];
