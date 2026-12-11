@@ -54,6 +54,7 @@ target_sources(${BaseTargetName} PRIVATE
 	msfa/porta.cpp
 
 	PluginProcessor.cpp
+	"Iroi M/IroiFx.cpp"
 
 	PluginData.cpp
 	PluginFx.cpp
@@ -67,6 +68,7 @@ target_sources(${BaseTargetName} PRIVATE
 
     ui/PluginEditor.cpp
 		ui/window/CartManager.cpp
+		ui/window/IroiFxWindow.cpp
 	ui/DXLookNFeel.cpp
     ui/GlobalEditor.cpp
 	ui/OperatorEditor.cpp

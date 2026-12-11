@@ -38,6 +38,7 @@
 
 #include "midi/MidiCCHandler.h"
 #include "debugger/MemoryLogger.h"
+#include "Iroi M/IroiRandomizer.h"
 
 #if JUCE_MSVC
     #pragma comment (lib, "kernel32.lib")
@@ -82,6 +83,8 @@ DexedAudioProcessor::DexedAudioProcessor()
     DXLOG("VERSION " DEXED_VERSION);
 
     mapParameters();
+    bindIroiParameters();
+    iroiRandomizer = std::make_unique<IroiRandomizer>(parameters, iroiFx.getUiState());
 
     Exp2::init();
     Tanh::init();
@@ -132,6 +135,134 @@ DexedAudioProcessor::~DexedAudioProcessor() {
     if (mtsClient) MTS_DeregisterClient(mtsClient);
 }
 
+void DexedAudioProcessor::bindIroiParameters()
+{
+    const auto bind = [this](const juce::String& id)
+    {
+        auto* value = parameters.getRawParameterValue(id);
+        jassert(value != nullptr);
+        return value;
+    };
+
+    iroiParameterRefs.enabled = bind("fx5_iroi_enabled");
+
+    static const char* mainIds[] = {
+        "cutoff", "resonance", "tune", "mod_level", "res_feedback",
+        "mod_speed", "density", "spacetime", "repeats", "decay"
+    };
+    for (size_t i = 0; i < iroiParameterRefs.main.size(); ++i)
+        iroiParameterRefs.main[i] = bind(juce::String("fx5_iroi_") + mainIds[i]);
+
+    static const char* levelIds[] = { "filter_vca", "resonator_mix", "echo_mix", "ambience_mix" };
+    for (size_t i = 0; i < iroiParameterRefs.levels.size(); ++i)
+        iroiParameterRefs.levels[i] = bind(juce::String("fx5_iroi_") + levelIds[i]);
+
+    static const char* alternateIds[] = {
+        "mod_type", "filter_mode", "filter_position", "dissonance", "echo_filter", "auto_pan"
+    };
+    for (size_t i = 0; i < iroiParameterRefs.alternate.size(); ++i)
+        iroiParameterRefs.alternate[i] = bind(juce::String("fx5_iroi_") + alternateIds[i]);
+
+    static const char* targets[] = {
+        "cutoff", "resonance", "tune", "feedback", "density", "repeats", "spacetime", "decay"
+    };
+    for (size_t i = 0; i < iroiParameterRefs.modAmount.size(); ++i)
+    {
+        iroiParameterRefs.modAmount[i] = bind(juce::String("fx5_iroi_mod_") + targets[i]);
+        iroiParameterRefs.cvAmount[i] = bind(juce::String("fx5_iroi_cv_") + targets[i]);
+        iroiParameterRefs.randomAmount[i] = bind(juce::String("fx5_iroi_rnd_") + targets[i]);
+    }
+
+    static const char* cvInputIds[] = { "filter", "resonator", "echo", "ambience" };
+    for (size_t i = 0; i < iroiParameterRefs.cvInput.size(); ++i)
+        iroiParameterRefs.cvInput[i] = bind(juce::String("fx5_iroi_cv_input_") + cvInputIds[i]);
+
+    static const char* v76Ids[] = {
+        "bypass", "drive", "asymmetry", "character", "sag", "hf_resonance",
+        "feedback", "hysteresis", "low_cut", "input_db", "output_db", "auto_gain"
+    };
+    for (size_t i = 0; i < iroiParameterRefs.v76.size(); ++i)
+        iroiParameterRefs.v76[i] = bind(juce::String("fx5_iroi_v76_") + v76Ids[i]);
+
+    iroiParameterRefs.modLevelRandom = bind("fx5_iroi_rnd_mod_level");
+    iroiParameterRefs.modSpeedRandom = bind("fx5_iroi_rnd_mod_speed");
+    iroiParameterRefs.mapMode = bind("fx5_iroi_map_mode");
+    iroiParameterRefs.shift = bind("fx5_iroi_shift");
+    iroiParameterRefs.random = bind("fx5_iroi_random");
+    iroiParameterRefs.map = bind("fx5_iroi_map");
+    iroiParameterRefs.clear = bind("fx5_iroi_clear");
+}
+
+pdfx::IroiFx::Params DexedAudioProcessor::readIroiParameters() const
+{
+    const auto value = [](const std::atomic<float>* parameter)
+    {
+        return parameter->load(std::memory_order_relaxed);
+    };
+    const auto flag = [&value](const std::atomic<float>* parameter)
+    {
+        return value(parameter) >= 0.5f;
+    };
+
+    pdfx::IroiFx::Params p;
+    p.cutoff = value(iroiParameterRefs.main[0]);
+    p.resonance = value(iroiParameterRefs.main[1]);
+    p.resonatorTune = value(iroiParameterRefs.main[2]);
+    p.modLevel = value(iroiParameterRefs.main[3]);
+    p.resonatorFeedback = value(iroiParameterRefs.main[4]);
+    p.modSpeed = value(iroiParameterRefs.main[5]);
+    p.echoDensity = value(iroiParameterRefs.main[6]);
+    p.ambienceSpacetime = value(iroiParameterRefs.main[7]);
+    p.echoRepeats = value(iroiParameterRefs.main[8]);
+    p.ambienceDecay = value(iroiParameterRefs.main[9]);
+
+    p.filterVca = value(iroiParameterRefs.levels[0]);
+    p.resonatorMix = value(iroiParameterRefs.levels[1]);
+    p.echoMix = value(iroiParameterRefs.levels[2]);
+    p.ambienceMix = value(iroiParameterRefs.levels[3]);
+
+    p.modType = static_cast<int>(value(iroiParameterRefs.alternate[0]) + 0.5f);
+    p.filterMode = static_cast<int>(value(iroiParameterRefs.alternate[1]) + 0.5f);
+    p.filterPosition = static_cast<int>(value(iroiParameterRefs.alternate[2]) + 0.5f) + 1;
+    p.dissonance = value(iroiParameterRefs.alternate[3]);
+    p.echoFilter = value(iroiParameterRefs.alternate[4]);
+    p.autoPan = value(iroiParameterRefs.alternate[5]);
+
+    for (size_t i = 0; i < 8; ++i)
+    {
+        p.modAmount[i] = value(iroiParameterRefs.modAmount[i]);
+        p.cvAmount[i] = value(iroiParameterRefs.cvAmount[i]);
+        p.rndAmount[i] = value(iroiParameterRefs.randomAmount[i]);
+    }
+
+    p.modLevelRndAmount = value(iroiParameterRefs.modLevelRandom);
+    p.modSpeedRndAmount = value(iroiParameterRefs.modSpeedRandom);
+    p.cvFilter = value(iroiParameterRefs.cvInput[0]);
+    p.cvResonator = value(iroiParameterRefs.cvInput[1]);
+    p.cvEcho = value(iroiParameterRefs.cvInput[2]);
+    p.cvAmbience = value(iroiParameterRefs.cvInput[3]);
+
+    p.mapMode = static_cast<int>(value(iroiParameterRefs.mapMode) + 0.5f);
+    p.shift = flag(iroiParameterRefs.shift);
+    p.random = flag(iroiParameterRefs.random);
+    p.map = flag(iroiParameterRefs.map);
+    p.clear = flag(iroiParameterRefs.clear);
+
+    p.v76Bypass = flag(iroiParameterRefs.v76[0]);
+    p.v76Drive = value(iroiParameterRefs.v76[1]);
+    p.v76Asymmetry = value(iroiParameterRefs.v76[2]);
+    p.v76Character = value(iroiParameterRefs.v76[3]);
+    p.v76Sag = value(iroiParameterRefs.v76[4]);
+    p.v76HfResonance = value(iroiParameterRefs.v76[5]);
+    p.v76Feedback = value(iroiParameterRefs.v76[6]);
+    p.v76Hysteresis = value(iroiParameterRefs.v76[7]);
+    p.v76LowCut = static_cast<int>(value(iroiParameterRefs.v76[8]) + 0.5f);
+    p.v76InputDb = value(iroiParameterRefs.v76[9]);
+    p.v76OutputDb = value(iroiParameterRefs.v76[10]);
+    p.v76AutoGain = flag(iroiParameterRefs.v76[11]);
+    return p;
+}
+
 //==============================================================================
 void DexedAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     Freqlut::init(sampleRate);
@@ -140,6 +271,7 @@ void DexedAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) 
     Env::init_sr(sampleRate);
     Porta::init_sr(sampleRate);
     fx.init(sampleRate);
+    iroiFx.prepare(sampleRate);
 
     vuDecayFactor = VuMeterOutput::getDecayFactor(sampleRate);
     
@@ -292,6 +424,33 @@ void DexedAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
     // DX7 is a mono synth, but copy it to the right channel is available
     if ( buffer.getNumChannels() > 1 )
         buffer.copyFrom(1, 0, channelData, numSamples, 1);
+
+    const bool iroiEnabled = iroiParameterRefs.enabled->load(std::memory_order_relaxed) >= 0.5f;
+    int syncTriggers = iroiSyncTriggers.exchange(0, std::memory_order_relaxed);
+    if (iroiEnabled)
+    {
+        iroiFx.setParams(readIroiParameters());
+        while (syncTriggers-- > 0)
+        {
+            iroiFx.setSyncGate(true);
+            iroiFx.setSyncGate(false);
+        }
+
+        if (buffer.getNumChannels() > 1)
+            iroiFx.process(buffer.getWritePointer(0), buffer.getWritePointer(1), numSamples);
+        else
+        {
+            constexpr int iroiBlockSize = 32;
+            float right[iroiBlockSize];
+            for (int position = 0; position < numSamples; position += iroiBlockSize)
+            {
+                const int block = juce::jmin(iroiBlockSize, numSamples - position);
+                float* left = buffer.getWritePointer(0) + position;
+                std::memcpy(right, left, sizeof(float) * static_cast<size_t>(block));
+                iroiFx.process(left, right, block);
+            }
+        }
+    }
 
     midiMessages.clear();
     for (const auto &msg : outputMidiMessageQueue) {

@@ -22,6 +22,7 @@
 #include "window/ParamDialog.h"
 #include "midi/SysexComm.h"
 #include "window/TuningShow.h"
+#include "window/IroiFxWindow.h"
 #include "../debugger/Logger.h"
 #include "math.h"
 #include <fstream>
@@ -79,6 +80,7 @@ envelopeEditor->setVisible(false);
     global.initButton->onClick = [this]() { initProgram(); };
     global.storeButton->onClick = [this]() { storeProgram(); };
  global.envButton->onClick = [this]() { toggleEnvView(); };
+       global.fxButton->onClick = [this]() { showIroiFx(); };
 
     rebuildProgramCombobox();
     global.programs->addListener(this);
@@ -601,6 +603,16 @@ for (int i=0;i<6;i++)
 operators[i]->setVisible(!showEnvelopes);
 envelopeEditor->setVisible(showEnvelopes);
 }
+
+void DexedAudioProcessorEditor::showIroiFx()
+{
+    if (iroiFxWindow == nullptr)
+        iroiFxWindow = std::make_unique<IroiFxWindow>(*processor);
+
+    iroiFxWindow->setVisible(true);
+    iroiFxWindow->toFront(true);
+}
+
 void DexedAudioProcessorEditor::resetSize() {
     float factor = processor->getZoomFactor();
     setSize(WINDOW_SIZE_X * factor, (processor->showKeyboard ? WINDOW_SIZE_Y : WINDOW_SIZE_Y - 94) * factor);

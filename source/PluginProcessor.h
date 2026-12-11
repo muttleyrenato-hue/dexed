@@ -39,6 +39,9 @@
 #include "parameter/DexedApvts.h"
 #include "core/Program.h"
 #include "util/CommandFifo.h"
+#include "Iroi M/IroiFx.h"
+#include <array>
+#include <atomic>
 
 struct ProcessorVoice {
     int channel;
@@ -67,6 +70,7 @@ enum DexedEngineResolution {
 const int MAX_SCL_KBM_FILE_SIZE = 16384;
 
 class MidiCCHandler;
+class IroiRandomizer;
 
 //==============================================================================
 /**
@@ -93,6 +97,31 @@ class DexedAudioProcessor  : public AudioProcessor, public MidiInputCallback
      * Plugin fx (the filter)
      */
     PluginFx fx;
+    pdfx::IroiFx iroiFx;
+    std::atomic<int> iroiSyncTriggers { 0 };
+
+    struct IroiParameterRefs
+    {
+        std::atomic<float>* enabled = nullptr;
+        std::array<std::atomic<float>*, 10> main {};
+        std::array<std::atomic<float>*, 4> levels {};
+        std::array<std::atomic<float>*, 6> alternate {};
+        std::array<std::atomic<float>*, 8> modAmount {};
+        std::array<std::atomic<float>*, 8> cvAmount {};
+        std::array<std::atomic<float>*, 8> randomAmount {};
+        std::array<std::atomic<float>*, 4> cvInput {};
+        std::array<std::atomic<float>*, 12> v76 {};
+        std::atomic<float>* modLevelRandom = nullptr;
+        std::atomic<float>* modSpeedRandom = nullptr;
+        std::atomic<float>* mapMode = nullptr;
+        std::atomic<float>* shift = nullptr;
+        std::atomic<float>* random = nullptr;
+        std::atomic<float>* map = nullptr;
+        std::atomic<float>* clear = nullptr;
+    } iroiParameterRefs;
+
+    void bindIroiParameters();
+    pdfx::IroiFx::Params readIroiParameters() const;
 
     /**
      * This flag is used in the audio thread to know if the voice has changed
@@ -136,6 +165,7 @@ class DexedAudioProcessor  : public AudioProcessor, public MidiInputCallback
     void valueTreeChildAdded(ValueTree& parentTree, ValueTree& childWhichHasBeenAdded);
 public :
     DexedApvts parameters;
+    std::unique_ptr<IroiRandomizer> iroiRandomizer;
     Program activeProgram;
     std::unique_ptr<MidiCCHandler> midiCCMapper;
 
@@ -232,6 +262,8 @@ public :
     // flushed to the host/DAW at the end of processBlock
     std::vector<MidiMessage> outputMidiMessageQueue;
     void queueOutputMidiMessage(const MidiMessage &message);
+    pdfx::IroiFx::UiState& getIroiUiState() noexcept { return iroiFx.getUiState(); }
+    void triggerIroiSync() noexcept { iroiSyncTriggers.fetch_add(1, std::memory_order_relaxed); }
 
     void applyProgram(const Program &program);
 

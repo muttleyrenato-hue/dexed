@@ -2,6 +2,9 @@
 #include "Model.h"
 #include "PluginProcessor.h"
 #include "../debugger/Logger.h"
+#include <array>
+#include <string>
+#include <tuple>
 
 class ParameterDx : public juce::AudioParameterInt {
 public:
@@ -165,6 +168,107 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeUp, 48));
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeDown, 48));
     params.add(std::make_unique<ParameterDx>(IDs::pitchStep, 12));
+
+    auto addIroiFloat = [&params](const char* id, const char* name, float minimum, float maximum, float initial)
+    {
+        params.add(std::make_unique<juce::AudioParameterFloat>(
+            juce::ParameterID(id, 1), name,
+            juce::NormalisableRange<float>(minimum, maximum, 0.001f), initial));
+    };
+    auto addIroiBool = [&params](const char* id, const char* name, bool initial)
+    {
+        params.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID(id, 1), name, initial));
+    };
+    auto addIroiChoice = [&params](const char* id, const char* name, juce::StringArray choices, int initial)
+    {
+        params.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID(id, 1), name, choices, initial));
+    };
+
+    addIroiBool("fx5_iroi_enabled", "Iroi Enabled", false);
+
+    const std::array<std::tuple<const char*, const char*, float>, 10> iroiMainParams {{
+        { "cutoff", "Iroi Filter Cutoff", 1.0f },
+        { "resonance", "Iroi Filter Resonance", 0.0f },
+        { "tune", "Iroi Resonator Tune", 0.5f },
+        { "mod_level", "Iroi Modulation Level", 0.0f },
+        { "res_feedback", "Iroi Resonator Feedback", 0.0f },
+        { "mod_speed", "Iroi Modulation Speed", 0.5f },
+        { "density", "Iroi Echo Density", 0.5f },
+        { "spacetime", "Iroi Ambience Space-Time", 0.8f },
+        { "repeats", "Iroi Echo Repeats", 0.0f },
+        { "decay", "Iroi Ambience Decay", 0.5f }
+    }};
+    for (const auto& parameter : iroiMainParams)
+    {
+        const auto id = std::string("fx5_iroi_") + std::get<0>(parameter);
+        addIroiFloat(id.c_str(), std::get<1>(parameter), 0.0f, 1.0f, std::get<2>(parameter));
+    }
+
+    const std::array<std::tuple<const char*, const char*, float>, 4> iroiMixParams {{
+        { "filter_vca", "Iroi Filter Level", 1.0f },
+        { "resonator_mix", "Iroi Resonator Level", 0.0f },
+        { "echo_mix", "Iroi Echo Level", 0.0f },
+        { "ambience_mix", "Iroi Ambience Level", 0.0f }
+    }};
+    for (const auto& parameter : iroiMixParams)
+    {
+        const auto id = std::string("fx5_iroi_") + std::get<0>(parameter);
+        addIroiFloat(id.c_str(), std::get<1>(parameter), 0.0f, 1.0f, std::get<2>(parameter));
+    }
+
+    addIroiChoice("fx5_iroi_map_mode", "Iroi Mapping Mode",
+                  { "Random", "CV", "Modulation" }, 0);
+    addIroiBool("fx5_iroi_shift", "Iroi Shift", false);
+    addIroiBool("fx5_iroi_random", "Iroi Random", false);
+    addIroiBool("fx5_iroi_map", "Iroi Map", false);
+    addIroiBool("fx5_iroi_clear", "Iroi Clear", false);
+    addIroiFloat("fx5_iroi_slew", "Iroi Random Slew", 0.0f, 10.0f, 0.3f);
+
+    addIroiChoice("fx5_iroi_mod_type", "Iroi Modulation Type",
+                  { "Random", "Sine", "Ramp", "Inverse Ramp", "Square", "Sample & Hold", "Envelope Follower" }, 0);
+    addIroiChoice("fx5_iroi_filter_mode", "Iroi Filter Mode",
+                  { "Low Pass", "High Pass", "Band Pass", "Comb" }, 0);
+    addIroiChoice("fx5_iroi_filter_position", "Iroi Filter Position",
+                  { "Position 1", "Position 2", "Position 3", "Position 4" }, 0);
+    addIroiFloat("fx5_iroi_dissonance", "Iroi Resonator Dissonance", 0.0f, 1.0f, 0.0f);
+    addIroiFloat("fx5_iroi_echo_filter", "Iroi Echo Filter", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_auto_pan", "Iroi Ambience Auto Pan", 0.0f, 1.0f, 0.5f);
+
+    static const char* iroiTargets[] = {
+        "cutoff", "resonance", "tune", "feedback", "density", "repeats", "spacetime", "decay"
+    };
+    for (size_t index = 0; index < std::size(iroiTargets); ++index)
+    {
+        const char* target = iroiTargets[index];
+        const float modDefault = index == 0 ? 0.5f : 0.0f;
+        const float cvDefault = (index == 0 || index == 2 || index == 4 || index == 6) ? 1.0f : 0.0f;
+        addIroiFloat((std::string("fx5_iroi_mod_") + target).c_str(),
+                     (std::string("Iroi Mod Amount ") + target).c_str(), 0.0f, 1.0f, modDefault);
+        addIroiFloat((std::string("fx5_iroi_cv_") + target).c_str(),
+                     (std::string("Iroi CV Amount ") + target).c_str(), 0.0f, 1.0f, cvDefault);
+        addIroiFloat((std::string("fx5_iroi_rnd_") + target).c_str(),
+                     (std::string("Iroi Random Amount ") + target).c_str(), 0.0f, 1.0f, 0.5f);
+    }
+    addIroiFloat("fx5_iroi_rnd_mod_level", "Iroi Random Amount Modulation Level", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_rnd_mod_speed", "Iroi Random Amount Modulation Speed", 0.0f, 1.0f, 0.5f);
+
+    static const char* iroiCvInputs[] = { "filter", "resonator", "echo", "ambience" };
+    for (const char* input : iroiCvInputs)
+        addIroiFloat((std::string("fx5_iroi_cv_input_") + input).c_str(),
+                     (std::string("Iroi CV Input ") + input).c_str(), -0.5f, 1.0f, 0.0f);
+
+    addIroiBool("fx5_iroi_v76_bypass", "Iroi V76 Bypass", false);
+    addIroiFloat("fx5_iroi_v76_drive", "Iroi V76 Drive", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_asymmetry", "Iroi V76 Asymmetry", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_character", "Iroi V76 Character", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_sag", "Iroi V76 Sag", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_hf_resonance", "Iroi V76 HF Resonance", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_feedback", "Iroi V76 Feedback", 0.0f, 1.0f, 0.5f);
+    addIroiFloat("fx5_iroi_v76_hysteresis", "Iroi V76 Hysteresis", 0.0f, 1.0f, 0.5f);
+    addIroiChoice("fx5_iroi_v76_low_cut", "Iroi V76 Low Cut", { "Off", "80 Hz", "300 Hz" }, 1);
+    addIroiFloat("fx5_iroi_v76_input_db", "Iroi V76 Input Gain", -24.0f, 24.0f, 0.0f);
+    addIroiFloat("fx5_iroi_v76_output_db", "Iroi V76 Output Gain", -24.0f, 24.0f, 0.0f);
+    addIroiBool("fx5_iroi_v76_auto_gain", "Iroi V76 Auto Gain", true);
 
     return params;
 }
