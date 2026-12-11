@@ -19,6 +19,7 @@
 
 #ifndef PLUGINEDITOR_H_INCLUDED
 #define PLUGINEDITOR_H_INCLUDED
+#include "component/EnvelopeEditorComponent.h"
 
 #include "../JuceLibraryCode/JuceHeader.h"
 #include "PluginProcessor.h"
@@ -53,6 +54,7 @@ Colour background;
     std::unique_ptr<juce::DialogWindow> dexedParameterDialog;
     std::unique_ptr<FileChooser> fileChooser;
     void resetSize();
+void toggleEnvView();
 void toggleEnvView();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);
