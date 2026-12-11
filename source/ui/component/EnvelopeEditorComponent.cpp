@@ -62,10 +62,6 @@ static float EG_rate_decay_duration[128] = {
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
 0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
-0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
-0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
-0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
-0.00800 ,0.00800 ,0.00800 ,0.00800 ,0.00800 ,
 0.00800 ,0.00800 ,0.00800
 };
 
@@ -168,8 +164,8 @@ EnvelopePanel::EnvelopePanel(DexedAudioProcessor &proc, int opIndex)
         };
         addAndMakeVisible(knobs[i]);
     }
-    copyBtn.onClick  = [this]() { proc.copyToClipboard(opIndex); };
-    pasteBtn.onClick = [this]() { proc.pasteEnvFromClipboard(opIndex); };
+    copyBtn.onClick  = [this]() { this->proc.copyToClipboard(this->opIndex); };
+    pasteBtn.onClick = [this]() { this->proc.pasteEnvFromClipboard(this->opIndex); };
     addAndMakeVisible(copyBtn);
     addAndMakeVisible(pasteBtn);
     startTimerHz(30);
