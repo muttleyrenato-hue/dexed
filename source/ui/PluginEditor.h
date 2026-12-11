@@ -55,7 +55,6 @@ Colour background;
     std::unique_ptr<FileChooser> fileChooser;
     void resetSize();
 void toggleEnvView();
-void toggleEnvView();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);
     void storeProgramResponse(AlertWindow *dialog, int response, Cartridge destSysex, File externalFile, bool hasExternalFile);
