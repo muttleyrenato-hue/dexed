@@ -298,12 +298,12 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     fxButton.reset(new juce::TextButton("fxButton"));
     addAndMakeVisible(fxButton.get());
     fxButton->setButtonText(TRANS("FX"));
-    fxButton->setBounds(154, 12, 34, 28);
+    fxButton->setBounds(200, 12, 34, 28);
 
     envButton.reset(new juce::TextButton("envButton"));
     addAndMakeVisible(envButton.get());
     envButton->setButtonText(TRANS("ENV"));
-    envButton->setBounds(192, 12, 42, 28);
+    envButton->setBounds(154, 12, 42, 28);
 
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());

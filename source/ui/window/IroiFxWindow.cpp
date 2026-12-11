@@ -85,8 +85,9 @@ namespace
     public:
         IroiToggleControl(juce::AudioProcessorValueTreeState& state,
                           const juce::String& parameterId,
-                          const juce::String& title,
+                          const juce::String& toggleTitle,
                           juce::Colour activeColour = defaultKnobColour)
+            : title(toggleTitle)
         {
             button.setButtonText(title);
             button.setClickingTogglesState(true);
@@ -94,9 +95,11 @@ namespace
             button.setColour(juce::TextButton::buttonOnColourId, activeColour);
             button.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
             button.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
+            button.onStateChange = [this] { updateButtonText(); };
             addAndMakeVisible(button);
             attachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
                 state, parameterId, button);
+            updateButtonText();
         }
 
         void resized() override
@@ -107,6 +110,12 @@ namespace
         }
 
     private:
+        void updateButtonText()
+        {
+            button.setButtonText(title + (button.getToggleState() ? " On" : " Off"));
+        }
+
+        juce::String title;
         juce::TextButton button;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> attachment;
     };
@@ -245,10 +254,11 @@ namespace
 
         void paint(juce::Graphics& g) override
         {
+            const auto bounds = getLocalBounds().toFloat();
             g.setColour(juce::Colour(0xff252b31));
-            g.fillRoundedRectangle(getLocalBounds().toFloat().reduced(1.0f), 5.0f);
+            g.fillRoundedRectangle(bounds, 5.0f);
             g.setColour(juce::Colour(0xff3d464f));
-            g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(1.0f), 5.0f, 1.0f);
+            g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
         }
 
     private:
@@ -271,7 +281,7 @@ namespace
             }
 
             auto& main = addSection("Iroi controls");
-            addToggle(main, "fx5_iroi_enabled", "FX On");
+            addToggle(main, "fx5_iroi_enabled", "FX");
             addToggle(main, "fx5_iroi_shift", "Shift", shiftKnobColour);
             addToggle(main, "fx5_iroi_map", "Map", mapKnobColour);
             addMomentary(main, "fx5_iroi_clear", "Clear");
@@ -344,23 +354,23 @@ namespace
 
         int heightForWidth(int width) const
         {
-            int height = 8;
+            int height = 0;
             for (const auto& section : sections)
                 if (section->isVisible())
-                    height += section->heightForWidth(width - 16) + 6;
+                    height += section->heightForWidth(width);
             return height;
         }
 
         void resized() override
         {
-            int y = 8;
+            int y = 0;
             for (const auto& section : sections)
             {
                 if (! section->isVisible())
                     continue;
-                const int height = section->heightForWidth(getWidth() - 16);
-                section->setBounds(8, y, getWidth() - 16, height);
-                y += height + 6;
+                const int height = section->heightForWidth(getWidth());
+                section->setBounds(0, y, getWidth(), height);
+                y += height;
             }
         }
 
@@ -462,76 +472,6 @@ namespace
         bool isMapping = false;
     };
 
-    class IroiStatusLight final : public juce::Component
-    {
-    public:
-        explicit IroiStatusLight(const juce::String& name) : title(name) {}
-
-        void setLevel(float newLevel)
-        {
-            level = juce::jlimit(0.0f, 1.0f, newLevel);
-            repaint();
-        }
-
-        void paint(juce::Graphics& g) override
-        {
-            const auto bounds = getLocalBounds().toFloat();
-            const auto diameter = juce::jmin(18.0f, bounds.getHeight() - 20.0f);
-            const auto x = bounds.getCentreX() - diameter * 0.5f;
-            const auto y = bounds.getY() + 2.0f;
-            g.setColour(juce::Colour(0xff15191d));
-            g.fillEllipse(x - 1.0f, y - 1.0f, diameter + 2.0f, diameter + 2.0f);
-            g.setColour(juce::Colour(0xff49d6aa).withAlpha(level));
-            g.fillEllipse(x, y, diameter, diameter);
-            g.setColour(juce::Colours::white.withAlpha(0.75f));
-            g.setFont(11.0f);
-            g.drawFittedText(title, getLocalBounds().withTrimmedTop(19),
-                             juce::Justification::centred, 1);
-        }
-
-    private:
-        juce::String title;
-        float level = 0.0f;
-    };
-
-    class IroiFxStatusBar final : public juce::Component, private juce::Timer
-    {
-    public:
-        explicit IroiFxStatusBar(pdfx::IroiFx::UiState& state) : uiState(state)
-        {
-            static const char* labels[] = { "SHIFT", "MAP", "MOD", "SYNC", "INPUT", "PEAK" };
-            for (const auto* label : labels)
-            {
-                auto light = std::make_unique<IroiStatusLight>(label);
-                addAndMakeVisible(light.get());
-                lights.push_back(std::move(light));
-            }
-            startTimerHz(30);
-        }
-
-        void resized() override
-        {
-            auto area = getLocalBounds().reduced(12, 1);
-            const int width = area.getWidth() / static_cast<int>(lights.size());
-            for (size_t i = 0; i < lights.size(); ++i)
-                lights[i]->setBounds(area.getX() + static_cast<int>(i) * width, area.getY(), width, area.getHeight());
-        }
-
-    private:
-        void timerCallback() override
-        {
-            lights[0]->setLevel(uiState.ledShift.load());
-            lights[1]->setLevel(uiState.mapOn.load() ? 1.0f : 0.0f);
-            lights[2]->setLevel(uiState.ledMod.load());
-            lights[3]->setLevel(uiState.ledSync.load());
-            lights[4]->setLevel(uiState.ledInput.load());
-            lights[5]->setLevel(uiState.ledInputPeak.load());
-        }
-
-        pdfx::IroiFx::UiState& uiState;
-        std::vector<std::unique_ptr<IroiStatusLight>> lights;
-    };
-
     class IroiV76Window final : public juce::DocumentWindow
     {
     public:
@@ -542,6 +482,7 @@ namespace
             setUsingNativeTitleBar(false);
             setResizable(true, true);
             setResizeLimits(560, 260, 1400, 900);
+            getConstrainer()->setFixedAspectRatio(900.0 / 380.0);
             setContentOwned(new IroiFxContent(processor, {}, true), true);
             centreWithSize(900, 380);
         }
@@ -553,11 +494,9 @@ namespace
     {
     public:
         explicit IroiFxPanel(DexedAudioProcessor& processor)
-            : status(processor.getIroiUiState()),
-              content(std::make_unique<IroiFxContent>(
+            : content(std::make_unique<IroiFxContent>(
                   processor, [this, &processor] { showV76Window(processor); }))
         {
-            addAndMakeVisible(status);
             viewport.setViewedComponent(content.get(), false);
             viewport.setScrollBarsShown(true, false);
             viewport.setScrollOnDragEnabled(true);
@@ -576,10 +515,7 @@ namespace
 
         void resized() override
         {
-            auto area = getLocalBounds().reduced(8);
-            status.setBounds(area.removeFromTop(34));
-            area.removeFromTop(4);
-            viewport.setBounds(area);
+            viewport.setBounds(getLocalBounds());
             content->setSize(viewport.getMaximumVisibleWidth(),
                              content->heightForWidth(viewport.getMaximumVisibleWidth()));
         }
@@ -594,7 +530,6 @@ namespace
             v76Window->toFront(true);
         }
 
-        IroiFxStatusBar status;
         std::unique_ptr<IroiFxContent> content;
         juce::Viewport viewport;
         std::unique_ptr<IroiV76Window> v76Window;
@@ -607,9 +542,10 @@ IroiFxWindow::IroiFxWindow(DexedAudioProcessor& processor)
 {
     setUsingNativeTitleBar(false);
     setResizable(true, true);
-    setResizeLimits(620, 460, 1600, 1200);
+    setResizeLimits(620, 356, 1600, 918);
+    getConstrainer()->setFixedAspectRatio(900.0 / 516.0);
     setContentOwned(new IroiFxPanel(processor), true);
-    centreWithSize(900, 660);
+    centreWithSize(900, 516);
 }
 
 void IroiFxWindow::closeButtonPressed()

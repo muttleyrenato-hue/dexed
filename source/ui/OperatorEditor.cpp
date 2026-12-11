@@ -68,28 +68,28 @@ OperatorEditor::OperatorEditor(DexedAudioProcessor &processor, int num) : proces
     }
 
     eglevel[0]->setExplicitFocusOrder(4);
-    eglevel[0]->setBounds(5, 128, 34, 34);
+    eglevel[0]->setBounds(5, 128, 34, 30);
     binder->addAndAttach(std::move(eglevel[0]));
     eglevel[1]->setExplicitFocusOrder(6);
-    eglevel[1]->setBounds(33, 128, 34, 34);
+    eglevel[1]->setBounds(33, 128, 34, 30);
     binder->addAndAttach(std::move(eglevel[1]));
     eglevel[2]->setExplicitFocusOrder(8);
-    eglevel[2]->setBounds(61, 128, 34, 34);
+    eglevel[2]->setBounds(61, 128, 34, 30);
     binder->addAndAttach(std::move(eglevel[2]));
     eglevel[3]->setExplicitFocusOrder(10);
-    eglevel[3]->setBounds(89, 128, 34, 34);
+    eglevel[3]->setBounds(89, 128, 34, 30);
     binder->addAndAttach(std::move(eglevel[3]));
     egrate[0]->setExplicitFocusOrder(5);
-    egrate[0]->setBounds(5, 169, 34, 34);
+    egrate[0]->setBounds(5, 170, 34, 30);
     binder->addAndAttach(std::move(egrate[0]));
     egrate[1]->setExplicitFocusOrder(7);
-    egrate[1]->setBounds(33, 169, 34, 34);
+    egrate[1]->setBounds(33, 170, 34, 30);
     binder->addAndAttach(std::move(egrate[1]));
     egrate[2]->setExplicitFocusOrder(9);
-    egrate[2]->setBounds(61, 169, 34, 34);
+    egrate[2]->setBounds(61, 170, 34, 30);
     binder->addAndAttach(std::move(egrate[2]));
     egrate[3]->setExplicitFocusOrder(11);
-    egrate[3]->setBounds(89, 169, 34, 34);
+    egrate[3]->setBounds(89, 170, 34, 30);
     binder->addAndAttach(std::move(egrate[3]));
 
     auto opLevel = std::make_unique<DXSlider>(IDs::outputLevel.op(num).name);
@@ -103,21 +103,21 @@ OperatorEditor::OperatorEditor(DexedAudioProcessor &processor, int num) : proces
     opFine->setExplicitFocusOrder(3);
     opFine->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     opFine->setTextBoxStyle(juce::Slider::NoTextBox, false, 80, 20);
-    opFine->setBounds(78, 24, 34, 34);
+    opFine->setBounds(78, 35, 34, 34);
     binder->addAndAttach(std::move(opFine));
 
     auto opCoarse = std::make_unique<DXSlider>(IDs::frequencyCoarse.op(num).name);
     opCoarse->setExplicitFocusOrder(2);
     opCoarse->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     opCoarse->setTextBoxStyle(juce::Slider::NoTextBox, false, 80, 20);
-    opCoarse->setBounds(43, 24, 34, 34);
+    opCoarse->setBounds(43, 35, 34, 34);
     binder->addAndAttach(std::move(opCoarse));
 
     auto detune = std::make_unique<DXSlider>(IDs::detune.op(num).name);
     detune->setExplicitFocusOrder(1);
     detune->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     detune->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    detune->setBounds(6, 24, 34, 34);
+    detune->setBounds(6, 35, 34, 34);
     binder->addAndAttach(std::move(detune));
 
     auto sclLeftLevel = std::make_unique<DXSlider>(IDs::lScaleDepth.op(num).name);
@@ -196,7 +196,7 @@ OperatorEditor::OperatorEditor(DexedAudioProcessor &processor, int num) : proces
     binder->add(std::move(kbdRightCurve));
 
     auto operatorDetails = std::make_unique<OperatorDisplay>(processor.parameters, num);
-    operatorDetails->setBounds(15, 10, 95, 10);
+    operatorDetails->setBounds(16, 15, 92, 19);
     binder->add(std::move(operatorDetails));
 
     opSwitch = std::make_unique<OperatorSwitch>(IDs::on.op(5-internalOp).name);
@@ -293,34 +293,34 @@ void OperatorEditor::paint(juce::Graphics& g) {
     g.drawText("Fixed", 178, 8, 46, 14, Justification::centred, false);
 
     // Etichette manopole frequenza
-    g.drawText("Tune", 8, 72, 36, 12, Justification::centred, false);
-    g.drawText("Coarse", 43, 72, 42, 12, Justification::centred, false);
-    g.drawText("Fine", 84, 72, 36, 12, Justification::centred, false);
+    g.drawText("Tune", 8, 70, 36, 12, Justification::centred, false);
+    g.drawText("Coarse", 43, 70, 42, 12, Justification::centred, false);
+    g.drawText("Fine", 84, 70, 36, 12, Justification::centred, false);
 
     // Etichette modulazione e livello
-    g.drawText("A Mod Sens", 122, 43, 56, 12, Justification::centred, false);
-    g.drawText("Key Vel", 178, 43, 48, 12, Justification::centred, false);
-    g.drawText("Level", 228, 43, 48, 12, Justification::centred, false);
+    g.drawText("A Mod Sens", 129, 61, 56, 12, Justification::centred, false);
+    g.drawText("Key Vel", 200, 61, 42, 12, Justification::centred, false);
+    g.drawText("Level", 244, 61, 36, 12, Justification::centred, false);
 
     // Etichette Inviluppo (EG)
     g.setColour(Colour(0xff8e99a8));
-    g.drawText("EG Level", 14, 138, 130, 12, Justification::centred, false);
+    g.drawText("EG Level", 0, 114, 130, 12, Justification::centred, false);
     g.setColour(Colour(0xffcfd6e0));
-    g.drawText("1", 14, 179, 32, 12, Justification::centred, false);
-    g.drawText("2", 47, 179, 32, 12, Justification::centred, false);
-    g.drawText("3", 80, 179, 32, 12, Justification::centred, false);
-    g.drawText("4", 113, 179, 32, 12, Justification::centred, false);
+    g.drawText("1", 5, 158, 34, 12, Justification::centred, false);
+    g.drawText("2", 33, 158, 34, 12, Justification::centred, false);
+    g.drawText("3", 61, 158, 34, 12, Justification::centred, false);
+    g.drawText("4", 89, 158, 34, 12, Justification::centred, false);
     g.setColour(Colour(0xff8e99a8));
-    g.drawText("EG Rate", 14, 198, 130, 12, Justification::centred, false);
+    g.drawText("EG Rate", 0, 202, 118, 12, Justification::centred, false);
 
     // Etichette Keyboard Scaling (Punto 2: L Depth e R Depth centrati sotto i rispettivi knobs)
     g.setColour(Colour(0xffcfd6e0));
-    g.drawText("Breakpoint", 184, 118, 64, 12, Justification::centred, false);
-    g.drawText("L Depth", 144, 146, 48, 12, Justification::centred, false);
-    g.drawText("R Depth", 238, 146, 48, 12, Justification::centred, false);
-    g.drawText("Rate Scaling", 182, 158, 68, 12, Justification::centred, false);
-    g.drawText("Curve", 147, 198, 46, 12, Justification::centred, false);
-    g.drawText("Curve", 237, 198, 46, 12, Justification::centred, false);
+    g.drawText("Breakpoint", 173, 115, 64, 12, Justification::centred, false);
+    g.drawText("L Depth", 124, 151, 48, 12, Justification::centred, false);
+    g.drawText("R Depth", 234, 151, 48, 12, Justification::centred, false);
+    g.drawText("Rate Scaling", 169, 164, 68, 12, Justification::centred, false);
+    g.drawText("Curve", 123, 198, 46, 12, Justification::centred, false);
+    g.drawText("Curve", 235, 198, 46, 12, Justification::centred, false);
 
 
     // 8. Numero Operatore illuminato in alto a destra
