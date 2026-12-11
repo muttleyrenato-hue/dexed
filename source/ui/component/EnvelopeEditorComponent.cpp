@@ -164,8 +164,8 @@ EnvelopePanel::EnvelopePanel(DexedAudioProcessor &proc, int opIndex)
         };
         addAndMakeVisible(knobs[i]);
     }
-    copyBtn.onClick  = [this]() { this->proc.copyToClipboard(this->opIndex); };
-    pasteBtn.onClick = [this]() { this->proc.pasteEnvFromClipboard(this->opIndex); };
+    copyBtn.onClick  = [this]() { this->proc.copyToClipboard(5 - this->opIndex); };
+    pasteBtn.onClick = [this]() { this->proc.pasteEnvFromClipboard(5 - this->opIndex); };
     addAndMakeVisible(copyBtn);
     addAndMakeVisible(pasteBtn);
     startTimerHz(30);
