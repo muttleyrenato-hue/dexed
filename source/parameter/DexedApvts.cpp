@@ -217,7 +217,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
     }
 
     addIroiChoice("fx5_iroi_map_mode", "Iroi Mapping Mode",
-                  { "Random", "CV", "Modulation" }, 0);
+                  { "Random", "CV", "Modulation" }, 2);
     addIroiBool("fx5_iroi_shift", "Iroi Shift", false);
     addIroiBool("fx5_iroi_random", "Iroi Random", false);
     addIroiBool("fx5_iroi_map", "Iroi Map", false);

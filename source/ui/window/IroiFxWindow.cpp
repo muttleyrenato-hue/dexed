@@ -1,6 +1,8 @@
 #include "IroiFxWindow.h"
 
 #include "../../PluginProcessor.h"
+#include <algorithm>
+#include <functional>
 #include <initializer_list>
 #include <iterator>
 #include <memory>
@@ -8,8 +10,11 @@
 
 namespace
 {
-    constexpr int controlHeight = 128;
-    constexpr int columnWidth = 154;
+    constexpr int controlHeight = 92;
+    constexpr int columnWidth = 126;
+    const juce::Colour defaultKnobColour(0xff47b8a4);
+    const juce::Colour shiftKnobColour(0xffe34b4b);
+    const juce::Colour mapKnobColour(0xff63cf78);
 
     class IroiParameterControl final : public juce::Component
     {
@@ -39,7 +44,7 @@ namespace
                 slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 72, 18);
                 slider.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
                 slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-                slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xff47b8a4));
+                slider.setColour(juce::Slider::rotarySliderFillColourId, defaultKnobColour);
                 slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff4a535c));
                 addAndMakeVisible(slider);
                 sliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
@@ -47,14 +52,23 @@ namespace
             }
         }
 
+        void setKnobColour(juce::Colour colour)
+        {
+            if (! isChoice)
+            {
+                slider.setColour(juce::Slider::rotarySliderFillColourId, colour);
+                slider.setColour(juce::Slider::thumbColourId, colour.brighter());
+            }
+        }
+
         void resized() override
         {
-            auto area = getLocalBounds().reduced(5, 2);
-            label.setBounds(area.removeFromTop(22));
+            auto area = getLocalBounds().reduced(3, 0);
+            label.setBounds(area.removeFromTop(19));
             if (isChoice)
-                combo.setBounds(area.reduced(8, 15).withHeight(28));
+                combo.setBounds(area.reduced(5, 8).withHeight(26));
             else
-                slider.setBounds(area);
+                slider.setBounds(area.reduced(4, 0));
         }
 
     private:
@@ -71,10 +85,15 @@ namespace
     public:
         IroiToggleControl(juce::AudioProcessorValueTreeState& state,
                           const juce::String& parameterId,
-                          const juce::String& title)
+                          const juce::String& title,
+                          juce::Colour activeColour = defaultKnobColour)
         {
             button.setButtonText(title);
-            button.setColour(juce::ToggleButton::textColourId, juce::Colours::white);
+            button.setClickingTogglesState(true);
+            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff343b42));
+            button.setColour(juce::TextButton::buttonOnColourId, activeColour);
+            button.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
+            button.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
             addAndMakeVisible(button);
             attachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
                 state, parameterId, button);
@@ -82,15 +101,40 @@ namespace
 
         void resized() override
         {
-            button.setBounds(getLocalBounds().reduced(5, 32));
+            auto bounds = getLocalBounds().reduced(3);
+            button.setBounds(bounds.withSizeKeepingCentre(juce::jmin(104, bounds.getWidth()),
+                                                           juce::jmin(32, bounds.getHeight())));
         }
 
     private:
-        juce::ToggleButton button;
+        juce::TextButton button;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> attachment;
     };
 
-    class IroiMomentaryControl final : public juce::TextButton, private juce::Timer
+    class IroiActionControl final : public juce::Component
+    {
+    public:
+        IroiActionControl(const juce::String& title, std::function<void()> action)
+        {
+            button.setButtonText(title);
+            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff087f78));
+            button.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
+            button.onClick = std::move(action);
+            addAndMakeVisible(button);
+        }
+
+        void resized() override
+        {
+            auto bounds = getLocalBounds().reduced(3);
+            button.setBounds(bounds.withSizeKeepingCentre(juce::jmin(104, bounds.getWidth()),
+                                                           juce::jmin(32, bounds.getHeight())));
+        }
+
+    private:
+        juce::TextButton button;
+    };
+
+    class IroiMomentaryControl final : public juce::Component, private juce::Timer
     {
     public:
         IroiMomentaryControl(juce::AudioProcessorValueTreeState& state,
@@ -99,15 +143,22 @@ namespace
             : parameter(state.getParameter(parameterId))
         {
             jassert(parameter != nullptr);
-            setButtonText(title);
-            setClickingTogglesState(false);
-            onClick = [this] { trigger(); };
+            button.setButtonText(title);
+            button.onClick = [this] { trigger(); };
+            addAndMakeVisible(button);
         }
 
         ~IroiMomentaryControl() override
         {
             stopTimer();
             release();
+        }
+
+        void resized() override
+        {
+            auto bounds = getLocalBounds().reduced(3);
+            button.setBounds(bounds.withSizeKeepingCentre(juce::jmin(104, bounds.getWidth()),
+                                                           juce::jmin(32, bounds.getHeight())));
         }
 
     private:
@@ -139,6 +190,7 @@ namespace
         }
 
         juce::RangedAudioParameter* parameter = nullptr;
+        juce::TextButton button;
         bool active = false;
     };
 
@@ -162,25 +214,32 @@ namespace
         int heightForWidth(int width) const
         {
             const int columns = juce::jmax(1, (width - 16) / columnWidth);
-            const int rows = (static_cast<int>(controls.size()) + columns - 1) / columns;
-            return 38 + rows * controlHeight + 8;
+            const auto visibleCount = static_cast<int>(std::count_if(
+                controls.begin(), controls.end(), [](const auto& control) { return control->isVisible(); }));
+            const int rows = (visibleCount + columns - 1) / columns;
+            return 34 + rows * controlHeight + 6;
         }
 
         void resized() override
         {
             auto area = getLocalBounds().reduced(8, 0);
-            heading.setBounds(area.removeFromTop(30));
-            area.removeFromTop(4);
+            heading.setBounds(area.removeFromTop(25));
+            area.removeFromTop(3);
             const int columns = juce::jmax(1, area.getWidth() / columnWidth);
             const int cellWidth = area.getWidth() / columns;
 
-            for (size_t i = 0; i < controls.size(); ++i)
+            int visibleIndex = 0;
+            for (const auto& control : controls)
             {
-                const int row = static_cast<int>(i) / columns;
-                const int column = static_cast<int>(i) % columns;
-                controls[i]->setBounds(area.getX() + column * cellWidth,
-                                       area.getY() + row * controlHeight,
-                                       cellWidth, controlHeight);
+                if (! control->isVisible())
+                    continue;
+
+                const int row = visibleIndex / columns;
+                const int column = visibleIndex % columns;
+                control->setBounds(area.getX() + column * cellWidth,
+                                   area.getY() + row * controlHeight,
+                                   cellWidth, controlHeight);
+                ++visibleIndex;
             }
         }
 
@@ -197,35 +256,69 @@ namespace
         std::vector<std::unique_ptr<juce::Component>> controls;
     };
 
-    class IroiFxContent final : public juce::Component
+    class IroiFxContent final : public juce::Component, private juce::Timer
     {
     public:
-        explicit IroiFxContent(DexedAudioProcessor& processor)
+        explicit IroiFxContent(DexedAudioProcessor& processor,
+                               std::function<void()> openV76 = {},
+                               bool v76Only = false)
             : state(processor.parameters)
         {
+            if (v76Only)
+            {
+                addV76Controls();
+                return;
+            }
+
             auto& main = addSection("Iroi controls");
             addToggle(main, "fx5_iroi_enabled", "FX On");
-            addToggle(main, "fx5_iroi_shift", "Shift / Alt");
-            addToggle(main, "fx5_iroi_map", "Map");
-            addChoice(main, "fx5_iroi_map_mode", "Map Mode", { "Random", "CV", "Modulation" });
-            addMomentary(main, "fx5_iroi_random", "Random");
+            addToggle(main, "fx5_iroi_shift", "Shift", shiftKnobColour);
+            addToggle(main, "fx5_iroi_map", "Map", mapKnobColour);
             addMomentary(main, "fx5_iroi_clear", "Clear");
-            addSlider(main, "fx5_iroi_slew", "Random Slew");
-            auto sync = std::make_unique<juce::TextButton>("Sync");
-            sync->onClick = [&processor] { processor.triggerIroiSync(); };
-            main.addControl(std::move(sync));
+            main.addControl(std::make_unique<IroiActionControl>(
+                "Sync", [&processor] { processor.triggerIroiSync(); }));
+            main.addControl(std::make_unique<IroiActionControl>("V76", std::move(openV76)));
 
-            auto& primary = addSection("Primary parameters");
-            addSlider(primary, "fx5_iroi_cutoff", "Filter Cutoff");
-            addSlider(primary, "fx5_iroi_resonance", "Filter Resonance");
-            addSlider(primary, "fx5_iroi_tune", "Resonator Tune");
-            addSlider(primary, "fx5_iroi_res_feedback", "Resonator Feedback");
-            addSlider(primary, "fx5_iroi_density", "Echo Density");
-            addSlider(primary, "fx5_iroi_repeats", "Echo Repeats");
-            addSlider(primary, "fx5_iroi_spacetime", "Ambience Space-Time");
-            addSlider(primary, "fx5_iroi_decay", "Ambience Decay");
-            addSlider(primary, "fx5_iroi_mod_level", "Modulation Level");
-            addSlider(primary, "fx5_iroi_mod_speed", "Modulation Speed");
+            parameters = &addSection("Parameters");
+            static const char* primaryIds[] = {
+                "fx5_iroi_cutoff", "fx5_iroi_resonance", "fx5_iroi_tune", "fx5_iroi_res_feedback",
+                "fx5_iroi_density", "fx5_iroi_repeats", "fx5_iroi_spacetime", "fx5_iroi_decay",
+                "fx5_iroi_mod_level", "fx5_iroi_mod_speed"
+            };
+            static const char* primaryLabels[] = {
+                "Filter Cutoff", "Filter Resonance", "Resonator Tune", "Resonator Feedback",
+                "Echo Density", "Echo Repeats", "Ambience Space-Time", "Ambience Decay",
+                "Modulation Level", "Modulation Speed"
+            };
+            for (size_t i = 0; i < std::size(primaryIds); ++i)
+                primaryControls.push_back(addSlider(*parameters, primaryIds[i], primaryLabels[i]));
+
+            static const char* alternateIds[] = {
+                "fx5_iroi_mod_type", "fx5_iroi_filter_mode", "fx5_iroi_filter_position",
+                "fx5_iroi_dissonance", "fx5_iroi_echo_filter", "fx5_iroi_auto_pan"
+            };
+            static const char* alternateLabels[] = {
+                "Modulation Type", "Filter Mode", "Filter Position",
+                "Resonator Dissonance", "Echo Filter", "Ambience Auto Pan"
+            };
+            for (size_t i = 0; i < std::size(alternateIds); ++i)
+            {
+                IroiParameterControl* control = nullptr;
+                if (i == 0)
+                    control = addChoice(*parameters, alternateIds[i], alternateLabels[i],
+                                        { "Random", "Sine", "Ramp", "Inverse Ramp", "Square",
+                                          "Sample & Hold", "Envelope Follower" });
+                else if (i == 1)
+                    control = addChoice(*parameters, alternateIds[i], alternateLabels[i],
+                                        { "Low Pass", "High Pass", "Band Pass", "Comb" });
+                else if (i == 2)
+                    control = addChoice(*parameters, alternateIds[i], alternateLabels[i],
+                                        { "Position 1", "Position 2", "Position 3", "Position 4" });
+                else
+                    control = addSlider(*parameters, alternateIds[i], alternateLabels[i]);
+                control->setVisible(false);
+                alternateControls.push_back(control);
+            }
 
             auto& levels = addSection("Effect levels");
             addSlider(levels, "fx5_iroi_filter_vca", "Filter");
@@ -233,18 +326,7 @@ namespace
             addSlider(levels, "fx5_iroi_echo_mix", "Echo");
             addSlider(levels, "fx5_iroi_ambience_mix", "Ambience");
 
-            auto& alternate = addSection("Shift / Alt parameters");
-            addChoice(alternate, "fx5_iroi_mod_type", "Modulation Type",
-                      { "Random", "Sine", "Ramp", "Inverse Ramp", "Square", "Sample & Hold", "Envelope Follower" });
-            addChoice(alternate, "fx5_iroi_filter_mode", "Filter Mode",
-                      { "Low Pass", "High Pass", "Band Pass", "Comb" });
-            addChoice(alternate, "fx5_iroi_filter_position", "Filter Position",
-                      { "Position 1", "Position 2", "Position 3", "Position 4" });
-            addSlider(alternate, "fx5_iroi_dissonance", "Resonator Dissonance");
-            addSlider(alternate, "fx5_iroi_echo_filter", "Echo Filter");
-            addSlider(alternate, "fx5_iroi_auto_pan", "Ambience Auto Pan");
-
-            auto& mapping = addSection("Mod / CV / Random mapping amounts");
+            mapping = &addSection("Modulation amounts");
             static const char* targets[] = {
                 "cutoff", "resonance", "tune", "feedback", "density", "repeats", "spacetime", "decay"
             };
@@ -252,22 +334,108 @@ namespace
                 "Cutoff", "Resonance", "Tune", "Feedback", "Density", "Repeats", "Space-Time", "Decay"
             };
             for (size_t i = 0; i < std::size(targets); ++i)
+                mappingControls.push_back(addSlider(*mapping, "fx5_iroi_mod_" + juce::String(targets[i]),
+                                                    labels[i]));
+            mapping->setVisible(false);
+            startTimerHz(15);
+        }
+
+        ~IroiFxContent() override { stopTimer(); }
+
+        int heightForWidth(int width) const
+        {
+            int height = 8;
+            for (const auto& section : sections)
+                if (section->isVisible())
+                    height += section->heightForWidth(width - 16) + 6;
+            return height;
+        }
+
+        void resized() override
+        {
+            int y = 8;
+            for (const auto& section : sections)
             {
-                const juce::String target(targets[i]);
-                const juce::String label(labels[i]);
-                addSlider(mapping, "fx5_iroi_mod_" + target, "Mod " + label);
-                addSlider(mapping, "fx5_iroi_cv_" + target, "CV " + label);
-                addSlider(mapping, "fx5_iroi_rnd_" + target, "Random " + label);
+                if (! section->isVisible())
+                    continue;
+                const int height = section->heightForWidth(getWidth() - 16);
+                section->setBounds(8, y, getWidth() - 16, height);
+                y += height + 6;
             }
-            addSlider(mapping, "fx5_iroi_rnd_mod_level", "Random Mod Level");
-            addSlider(mapping, "fx5_iroi_rnd_mod_speed", "Random Mod Speed");
+        }
 
-            auto& cvInputs = addSection("CV input values");
-            addSlider(cvInputs, "fx5_iroi_cv_input_filter", "Filter CV");
-            addSlider(cvInputs, "fx5_iroi_cv_input_resonator", "Resonator CV");
-            addSlider(cvInputs, "fx5_iroi_cv_input_echo", "Echo CV");
-            addSlider(cvInputs, "fx5_iroi_cv_input_ambience", "Ambience CV");
+    private:
+        void timerCallback() override
+        {
+            const auto* shiftParameter = state.getParameter("fx5_iroi_shift");
+            const auto* mapParameter = state.getParameter("fx5_iroi_map");
+            const bool shift = shiftParameter != nullptr && shiftParameter->getValue() >= 0.5f;
+            const bool map = mapParameter != nullptr && mapParameter->getValue() >= 0.5f;
+            if (shift == isShifted && map == isMapping)
+                return;
 
+            isShifted = shift;
+            isMapping = map;
+            for (auto* control : primaryControls)
+            {
+                control->setVisible(! shift);
+                control->setKnobColour(shift ? shiftKnobColour : defaultKnobColour);
+            }
+            for (auto* control : alternateControls)
+            {
+                control->setVisible(shift);
+                control->setKnobColour(shift ? shiftKnobColour : defaultKnobColour);
+            }
+            for (auto* control : mappingControls)
+                control->setKnobColour(map ? mapKnobColour : defaultKnobColour);
+            mapping->setVisible(map);
+            setSize(getWidth(), heightForWidth(getWidth()));
+        }
+
+        IroiFxSection& addSection(const juce::String& title)
+        {
+            auto section = std::make_unique<IroiFxSection>(title);
+            auto& result = *section;
+            addAndMakeVisible(result);
+            sections.push_back(std::move(section));
+            return result;
+        }
+
+        IroiParameterControl* addSlider(IroiFxSection& section, const juce::String& id,
+                                        const juce::String& title)
+        {
+            auto control = std::make_unique<IroiParameterControl>(state, id, title, juce::StringArray());
+            auto* result = control.get();
+            section.addControl(std::move(control));
+            return result;
+        }
+
+        IroiParameterControl* addChoice(IroiFxSection& section, const juce::String& id,
+                                        const juce::String& title,
+                                        std::initializer_list<const char*> choiceNames)
+        {
+            juce::StringArray choices;
+            for (const auto* choice : choiceNames)
+                choices.add(choice);
+            auto control = std::make_unique<IroiParameterControl>(state, id, title, std::move(choices));
+            auto* result = control.get();
+            section.addControl(std::move(control));
+            return result;
+        }
+
+        void addToggle(IroiFxSection& section, const juce::String& id, const juce::String& title,
+                       juce::Colour activeColour = defaultKnobColour)
+        {
+            section.addControl(std::make_unique<IroiToggleControl>(state, id, title, activeColour));
+        }
+
+        void addMomentary(IroiFxSection& section, const juce::String& id, const juce::String& title)
+        {
+            section.addControl(std::make_unique<IroiMomentaryControl>(state, id, title));
+        }
+
+        void addV76Controls()
+        {
             auto& v76 = addSection("V76 output stage");
             addToggle(v76, "fx5_iroi_v76_bypass", "Bypass");
             addSlider(v76, "fx5_iroi_v76_drive", "Drive");
@@ -283,61 +451,15 @@ namespace
             addToggle(v76, "fx5_iroi_v76_auto_gain", "Auto Gain");
         }
 
-        int heightForWidth(int width) const
-        {
-            int height = 8;
-            for (const auto& section : sections)
-                height += section->heightForWidth(width - 16) + 8;
-            return height;
-        }
-
-        void resized() override
-        {
-            int y = 8;
-            for (const auto& section : sections)
-            {
-                const int height = section->heightForWidth(getWidth() - 16);
-                section->setBounds(8, y, getWidth() - 16, height);
-                y += height + 8;
-            }
-        }
-
-    private:
-        IroiFxSection& addSection(const juce::String& title)
-        {
-            auto section = std::make_unique<IroiFxSection>(title);
-            auto& result = *section;
-            addAndMakeVisible(result);
-            sections.push_back(std::move(section));
-            return result;
-        }
-
-        void addSlider(IroiFxSection& section, const juce::String& id, const juce::String& title)
-        {
-            section.addControl(std::make_unique<IroiParameterControl>(state, id, title, juce::StringArray()));
-        }
-
-        void addChoice(IroiFxSection& section, const juce::String& id, const juce::String& title,
-                       std::initializer_list<const char*> choiceNames)
-        {
-            juce::StringArray choices;
-            for (const auto* choice : choiceNames)
-                choices.add(choice);
-            section.addControl(std::make_unique<IroiParameterControl>(state, id, title, std::move(choices)));
-        }
-
-        void addToggle(IroiFxSection& section, const juce::String& id, const juce::String& title)
-        {
-            section.addControl(std::make_unique<IroiToggleControl>(state, id, title));
-        }
-
-        void addMomentary(IroiFxSection& section, const juce::String& id, const juce::String& title)
-        {
-            section.addControl(std::make_unique<IroiMomentaryControl>(state, id, title));
-        }
-
         juce::AudioProcessorValueTreeState& state;
         std::vector<std::unique_ptr<IroiFxSection>> sections;
+        IroiFxSection* parameters = nullptr;
+        IroiFxSection* mapping = nullptr;
+        std::vector<IroiParameterControl*> primaryControls;
+        std::vector<IroiParameterControl*> alternateControls;
+        std::vector<IroiParameterControl*> mappingControls;
+        bool isShifted = false;
+        bool isMapping = false;
     };
 
     class IroiStatusLight final : public juce::Component
@@ -377,7 +499,7 @@ namespace
     public:
         explicit IroiFxStatusBar(pdfx::IroiFx::UiState& state) : uiState(state)
         {
-            static const char* labels[] = { "SHIFT", "RANDOM", "MAP", "MOD", "SYNC", "INPUT", "PEAK" };
+            static const char* labels[] = { "SHIFT", "MAP", "MOD", "SYNC", "INPUT", "PEAK" };
             for (const auto* label : labels)
             {
                 auto light = std::make_unique<IroiStatusLight>(label);
@@ -389,7 +511,7 @@ namespace
 
         void resized() override
         {
-            auto area = getLocalBounds().reduced(12, 4);
+            auto area = getLocalBounds().reduced(12, 1);
             const int width = area.getWidth() / static_cast<int>(lights.size());
             for (size_t i = 0; i < lights.size(); ++i)
                 lights[i]->setBounds(area.getX() + static_cast<int>(i) * width, area.getY(), width, area.getHeight());
@@ -399,16 +521,32 @@ namespace
         void timerCallback() override
         {
             lights[0]->setLevel(uiState.ledShift.load());
-            lights[1]->setLevel(juce::jmax(uiState.ledRandom.load(), uiState.randomSlewLed.load()));
-            lights[2]->setLevel(uiState.mapOn.load() ? 1.0f : 0.0f);
-            lights[3]->setLevel(uiState.ledMod.load());
-            lights[4]->setLevel(uiState.ledSync.load());
-            lights[5]->setLevel(uiState.ledInput.load());
-            lights[6]->setLevel(uiState.ledInputPeak.load());
+            lights[1]->setLevel(uiState.mapOn.load() ? 1.0f : 0.0f);
+            lights[2]->setLevel(uiState.ledMod.load());
+            lights[3]->setLevel(uiState.ledSync.load());
+            lights[4]->setLevel(uiState.ledInput.load());
+            lights[5]->setLevel(uiState.ledInputPeak.load());
         }
 
         pdfx::IroiFx::UiState& uiState;
         std::vector<std::unique_ptr<IroiStatusLight>> lights;
+    };
+
+    class IroiV76Window final : public juce::DocumentWindow
+    {
+    public:
+        explicit IroiV76Window(DexedAudioProcessor& processor)
+            : juce::DocumentWindow("Iroi V76", juce::Colour(0xff20262b),
+                                   juce::DocumentWindow::allButtons, true)
+        {
+            setUsingNativeTitleBar(false);
+            setResizable(true, true);
+            setResizeLimits(560, 260, 1400, 900);
+            setContentOwned(new IroiFxContent(processor, {}, true), true);
+            centreWithSize(900, 380);
+        }
+
+        void closeButtonPressed() override { setVisible(false); }
     };
 
     class IroiFxPanel final : public juce::Component
@@ -416,7 +554,8 @@ namespace
     public:
         explicit IroiFxPanel(DexedAudioProcessor& processor)
             : status(processor.getIroiUiState()),
-              content(std::make_unique<IroiFxContent>(processor))
+              content(std::make_unique<IroiFxContent>(
+                  processor, [this, &processor] { showV76Window(processor); }))
         {
             addAndMakeVisible(status);
             viewport.setViewedComponent(content.get(), false);
@@ -438,17 +577,27 @@ namespace
         void resized() override
         {
             auto area = getLocalBounds().reduced(8);
-            status.setBounds(area.removeFromTop(52));
-            area.removeFromTop(6);
+            status.setBounds(area.removeFromTop(34));
+            area.removeFromTop(4);
             viewport.setBounds(area);
             content->setSize(viewport.getMaximumVisibleWidth(),
                              content->heightForWidth(viewport.getMaximumVisibleWidth()));
         }
 
     private:
+        void showV76Window(DexedAudioProcessor& processor)
+        {
+            if (v76Window == nullptr)
+                v76Window = std::make_unique<IroiV76Window>(processor);
+
+            v76Window->setVisible(true);
+            v76Window->toFront(true);
+        }
+
         IroiFxStatusBar status;
         std::unique_ptr<IroiFxContent> content;
         juce::Viewport viewport;
+        std::unique_ptr<IroiV76Window> v76Window;
     };
 }
 
@@ -458,9 +607,9 @@ IroiFxWindow::IroiFxWindow(DexedAudioProcessor& processor)
 {
     setUsingNativeTitleBar(false);
     setResizable(true, true);
-    setResizeLimits(760, 620, 2000, 1600);
+    setResizeLimits(620, 460, 1600, 1200);
     setContentOwned(new IroiFxPanel(processor), true);
-    centreWithSize(1120, 820);
+    centreWithSize(900, 660);
 }
 
 void IroiFxWindow::closeButtonPressed()

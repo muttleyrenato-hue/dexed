@@ -37,7 +37,7 @@ namespace pdfx
             float modLevelRndAmount = 0.5f, modSpeedRndAmount = 0.5f;
 
             // selettore Mod/CV/Rnd: 0 = Random, 1 = CV, 2 = Mod (come MAP_MODE_PARAM)
-            int mapMode = 0;
+            int mapMode = 2;
             bool shift = false;     // interruttore (nel modulo e' un tasto a scatto)
             bool random = false;    // tasti momentanei: il DSP guarda il fronte di salita
             bool map = false;
