@@ -2,6 +2,7 @@
 
 #include "../../PluginProcessor.h"
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <initializer_list>
 #include <iterator>
@@ -236,6 +237,10 @@ namespace
             area.removeFromTop(3);
             const int columns = juce::jmax(1, area.getWidth() / columnWidth);
             const int cellWidth = area.getWidth() / columns;
+            const int visibleCount = static_cast<int>(std::count_if(
+                controls.begin(), controls.end(), [](const auto& control) { return control->isVisible(); }));
+            const int rows = (visibleCount + columns - 1) / columns;
+            const int cellHeight = rows > 0 ? area.getHeight() / rows : 0;
 
             int visibleIndex = 0;
             for (const auto& control : controls)
@@ -246,8 +251,8 @@ namespace
                 const int row = visibleIndex / columns;
                 const int column = visibleIndex % columns;
                 control->setBounds(area.getX() + column * cellWidth,
-                                   area.getY() + row * controlHeight,
-                                   cellWidth, controlHeight);
+                                   area.getY() + row * cellHeight,
+                                   cellWidth, cellHeight);
                 ++visibleIndex;
             }
         }
@@ -363,12 +368,23 @@ namespace
 
         void resized() override
         {
+            int totalNaturalHeight = heightForWidth(getWidth());
             int y = 0;
+            int visibleSections = 0;
+            for (const auto& section : sections)
+                if (section->isVisible())
+                    ++visibleSections;
+
+            int sectionIndex = 0;
             for (const auto& section : sections)
             {
                 if (! section->isVisible())
                     continue;
-                const int height = section->heightForWidth(getWidth());
+                const int naturalHeight = section->heightForWidth(getWidth());
+                const int height = ++sectionIndex == visibleSections
+                    ? getHeight() - y
+                    : static_cast<int>(std::round(
+                          static_cast<double>(getHeight()) * naturalHeight / totalNaturalHeight));
                 section->setBounds(0, y, getWidth(), height);
                 y += height;
             }
@@ -516,8 +532,8 @@ namespace
         void resized() override
         {
             viewport.setBounds(getLocalBounds());
-            content->setSize(viewport.getMaximumVisibleWidth(),
-                             content->heightForWidth(viewport.getMaximumVisibleWidth()));
+            const int contentWidth = viewport.getMaximumVisibleWidth();
+            content->setSize(contentWidth, viewport.getHeight());
         }
 
     private:

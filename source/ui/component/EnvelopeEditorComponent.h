@@ -12,6 +12,8 @@ private:
     DexedAudioProcessor &proc;
     int opIndex;
     juce::Slider knobs[8];
+    juce::Label rateLabel;
+    juce::Label levelLabel;
     juce::TextButton copyBtn{"C"};
     juce::TextButton pasteBtn{"P"};
     int  readParam(const juce::String &name) const;

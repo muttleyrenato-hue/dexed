@@ -298,12 +298,12 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     fxButton.reset(new juce::TextButton("fxButton"));
     addAndMakeVisible(fxButton.get());
     fxButton->setButtonText(TRANS("FX"));
-    fxButton->setBounds(200, 12, 34, 28);
+    fxButton->setBounds(154, 36, 36, 20);
 
     envButton.reset(new juce::TextButton("envButton"));
     addAndMakeVisible(envButton.get());
     envButton->setButtonText(TRANS("ENV"));
-    envButton->setBounds(154, 12, 42, 28);
+    envButton->setBounds(154, 12, 36, 20);
 
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());
@@ -454,7 +454,8 @@ void GlobalEditor::paint(juce::Graphics& g) {
     // Sezione sinistra (Master / Filter / Tune)
     g.drawText("Cutoff", 229, 43, 44, 12, Justification::centred, false);
     g.drawText("Reso", 273, 43, 44, 12, Justification::centred, false);
-    g.drawText("Tune", 156, 94, 42, 12, Justification::centred, false);
+    g.drawText("Tune", 185, 43, 42, 12, Justification::centred, false);
+    g.drawText("Level", 153, 94, 42, 12, Justification::centred, false);
     g.drawText("Transpose", 196, 94, 48, 12, Justification::centred, false);
     g.drawText("Mono", 252, 88, 44, 12, Justification::centred, false);
 
@@ -482,20 +483,22 @@ void GlobalEditor::paint(juce::Graphics& g) {
     // 9. Tre LED fisici reali (Mono, LFO Sync, Osc Sync)
     auto drawLed = [&g](float lx, float ly, bool active) {
         g.setColour(Colour(0xff090a0c));
-        g.fillEllipse(lx - 1.0f, ly - 1.0f, 14.0f, 14.0f);
+        g.fillEllipse(lx + 1.0f, ly + 1.0f, 10.0f, 10.0f);
         if (active)
         {
-            g.setColour(Colour(0xff00ff66).withAlpha(0.4f));
-            g.fillEllipse(lx - 3.0f, ly - 3.0f, 18.0f, 18.0f);
+            g.setColour(Colour(0xff00ff66).withAlpha(0.18f));
+            g.fillEllipse(lx - 2.0f, ly - 2.0f, 16.0f, 16.0f);
+            g.setColour(Colour(0xff00ff66).withAlpha(0.35f));
+            g.fillEllipse(lx, ly, 12.0f, 12.0f);
             g.setColour(Colour(0xff39ff14));
-            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.fillEllipse(lx + 3.0f, ly + 3.0f, 6.0f, 6.0f);
             g.setColour(Colours::white.withAlpha(0.8f));
-            g.fillEllipse(lx + 3.5f, ly + 3.5f, 3.0f, 3.0f);
+            g.fillEllipse(lx + 4.0f, ly + 4.0f, 2.0f, 2.0f);
         }
         else
         {
             g.setColour(Colour(0xff12331b));
-            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.fillEllipse(lx + 3.0f, ly + 3.0f, 6.0f, 6.0f);
         }
     };
     drawLed(301.0f, 71.0f, monoMode->getToggleState());

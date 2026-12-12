@@ -134,7 +134,7 @@ void EnvelopePanel::readEnv(int op, int r[4], int l[4]) const {
     }
 }
 void EnvelopePanel::points(const int r[4], const int l[4], float *xs, float *ys) const {
-    int h = getHeight() - 56;
+    int h = getHeight() - 70;
     double d[4], ko, rel = 0;
     d[0]=getDuration(r[0],l[3],l[0]); d[1]=getDuration(r[1],l[0],l[1]); d[2]=getDuration(r[2],l[1],l[2]);
     ko = d[0]+d[1]+d[2];
@@ -151,6 +151,16 @@ void EnvelopePanel::points(const int r[4], const int l[4], float *xs, float *ys)
 
 EnvelopePanel::EnvelopePanel(DexedAudioProcessor &proc, int opIndex)
     : proc(proc), opIndex(opIndex) {
+    for (auto* label : { &rateLabel, &levelLabel })
+    {
+        label->setJustificationType(Justification::centred);
+        label->setColour(Label::textColourId, Colour(0xffcfd6e0));
+        label->setFont(Font(FontOptions().withHeight(11.0f).withStyle("Bold")));
+        addAndMakeVisible(*label);
+    }
+    rateLabel.setText("Env Rate", dontSendNotification);
+    levelLabel.setText("Env Level", dontSendNotification);
+
     for (int i=0;i<8;i++) {
         bool rate = i < 4;
         int idx = rate ? i : i-4;
@@ -185,13 +195,15 @@ void EnvelopePanel::resized() {
     copyBtn.setBounds(getWidth()-52, 4, 22, 16);
     pasteBtn.setBounds(getWidth()-26, 4, 22, 16);
     int colW = getWidth() / 8;
+    rateLabel.setBounds(0, getHeight() - 68, colW * 4, 16);
+    levelLabel.setBounds(colW * 4, getHeight() - 68, colW * 4, 16);
     for (int i=0;i<8;i++)
         knobs[i].setBounds(i*colW + 2, getHeight()-50, colW-4, 46);
 }
 
 void EnvelopePanel::paint(Graphics &g) {
     float fw = (float)getWidth();
-    float fh = (float)getHeight() - 56.0f;
+    float fh = (float)getHeight() - 70.0f;
     int h = (int)fh;
     drawLedBg(g, fw, fh);
 
