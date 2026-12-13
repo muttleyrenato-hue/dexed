@@ -3,7 +3,7 @@ name: dexed-windows-build
 on:
   push:
     branches:
-      - '*'
+      - '**'
 
 defaults:
   run:
