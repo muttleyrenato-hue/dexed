@@ -236,6 +236,7 @@ void OperatorEditor::paint(juce::Graphics& g) {
                              Colour(0xff292929), 0.0f, bounds.getBottom(), false);
     g.setGradientFill(plateGrad);
     g.fillRoundedRectangle(bounds, 5.0f);
+    DXLookNFeel::drawSurfaceGrain(g, bounds, 0x6100u + (std::uint32_t)internalOp);
 
     // 2. Smussatura (bevel) 3D del bordo metallico
     g.setColour(Colours::white.withAlpha(0.14f));

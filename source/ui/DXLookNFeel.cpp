@@ -26,6 +26,74 @@
 #include "../debugger/Logger.h"
 #include "PluginProcessor.h"
 
+void DXLookNFeel::drawSurfaceGrain(Graphics& g, Rectangle<float> bounds, std::uint32_t seed)
+{
+    if (bounds.getWidth() < 12.0f || bounds.getHeight() < 12.0f)
+        return;
+
+    auto state = seed ? seed : 1u;
+    const int speckCount = jlimit(36, 180, (int)(bounds.getWidth() * bounds.getHeight() / 1900.0f));
+    for (int i = 0; i < speckCount; ++i)
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        const float px = bounds.getX() + 3.0f + (state % 10000u) / 10000.0f * (bounds.getWidth() - 6.0f);
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        const float py = bounds.getY() + 3.0f + (state % 10000u) / 10000.0f * (bounds.getHeight() - 6.0f);
+        const bool highlight = (state & 1u) != 0;
+        g.setColour((highlight ? Colours::white : Colours::black).withAlpha(0.035f));
+        g.fillRect(px, py, 0.8f, 0.8f);
+    }
+}
+
+void DXLookNFeel::drawHardwareBevel(Graphics& g, Rectangle<float> bounds)
+{
+    const auto inset = bounds.reduced(1.0f);
+    g.setColour(Colours::white.withAlpha(0.14f));
+    g.drawRoundedRectangle(inset, 4.0f, 1.0f);
+    g.setColour(Colours::black.withAlpha(0.8f));
+    g.drawRoundedRectangle(inset.expanded(0.5f), 4.5f, 1.0f);
+}
+
+void DXLookNFeel::drawMetalSurface(Graphics& g, Rectangle<float> bounds, std::uint32_t seed)
+{
+    ColourGradient plate(Colour(0xff3f3f3f), 0.0f, bounds.getY(),
+                         Colour(0xff292929), 0.0f, bounds.getBottom(), false);
+    g.setGradientFill(plate);
+    g.fillRect(bounds);
+    drawSurfaceGrain(g, bounds, seed);
+}
+
+void DXLookNFeel::drawHardwarePanel(Graphics& g, Rectangle<float> bounds, std::uint32_t seed)
+{
+    ColourGradient plate(Colour(0xff3f3f3f), 0.0f, bounds.getY(),
+                         Colour(0xff292929), 0.0f, bounds.getBottom(), false);
+    g.setGradientFill(plate);
+    g.fillRoundedRectangle(bounds, 5.0f);
+    drawSurfaceGrain(g, bounds, seed);
+    drawHardwareBevel(g, bounds);
+
+    auto drawScrew = [&g](float cx, float cy)
+    {
+        g.setColour(Colours::black.withAlpha(0.85f));
+        g.fillEllipse(cx - 4.0f, cy - 4.0f, 8.0f, 8.0f);
+        ColourGradient metal(Colour(0xff737b85), cx - 2.5f, cy - 2.5f,
+                             Colour(0xff1d2024), cx + 2.5f, cy + 2.5f, false);
+        g.setGradientFill(metal);
+        g.fillEllipse(cx - 3.2f, cy - 3.2f, 6.4f, 6.4f);
+        g.setColour(Colour(0xff101214));
+        g.drawLine(cx - 1.8f, cy - 1.4f, cx + 1.8f, cy + 1.4f, 1.0f);
+        g.drawLine(cx - 1.4f, cy + 1.8f, cx + 1.4f, cy - 1.8f, 1.0f);
+    };
+    drawScrew(bounds.getX() + 8.0f, bounds.getY() + 8.0f);
+    drawScrew(bounds.getRight() - 8.0f, bounds.getY() + 8.0f);
+    drawScrew(bounds.getX() + 8.0f, bounds.getBottom() - 8.0f);
+    drawScrew(bounds.getRight() - 8.0f, bounds.getBottom() - 8.0f);
+}
+
 #define REG_COLOUR(id, value) setColour(id, value); colourMap.set(#id, id)
 
 /*
@@ -98,7 +166,7 @@ DXLookNFeel::DXLookNFeel() {
     REG_COLOUR(TextButton::textColourOffId, Colours::white);
     REG_COLOUR(Slider::rotarySliderOutlineColourId,Colour(0xFF777777));
     REG_COLOUR(Slider::rotarySliderFillColourId,Colour(0xFFFFFFFF));
-    REG_COLOUR(AlertWindow::backgroundColourId,lightBackground);
+    REG_COLOUR(AlertWindow::backgroundColourId,Colour(0xff292929));
     REG_COLOUR(AlertWindow::textColourId, Colours::white);
     REG_COLOUR(TextEditor::backgroundColourId,ctrlBackground);
     REG_COLOUR(TextEditor::textColourId, Colours::white);
@@ -302,6 +370,14 @@ void DXLookNFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int hei
                    centreY - std::cos(tickAngle) * rOut, isMajor ? 1.2f : 0.9f);
     }
 
+    if (width >= 46 && height >= 46)
+    {
+        g.setColour(Colour(0xffe1e4e8).withAlpha(0.9f));
+        g.setFont(Font(FontOptions().withHeight(7.0f).withStyle("Bold")));
+        g.drawText("0", x + 1, (int)centreY - 4, 8, 8, Justification::centred, false);
+        g.drawText("10", x + width - 10, (int)centreY - 4, 9, 8, Justification::centred, false);
+    }
+
     // 2. Ombra morbida direzionale proiettata sullo chassis (luce dall'alto a sinistra)
     g.setColour(Colours::black.withAlpha(0.75f));
     g.fillEllipse(centreX - radius + 1.8f, centreY - radius + 2.8f, radius * 2.0f, radius * 2.0f);
@@ -395,6 +471,43 @@ void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMou
 
 void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour& backgroundColour, bool isMouseOverButton, bool isButtonDown)
 {
+    auto* textButton = dynamic_cast<TextButton*>(&button);
+    const String txt = textButton != nullptr ? textButton->getButtonText().toUpperCase() : String();
+    const bool isMembraneKey = txt == "CART" || txt == "PARM" || txt == "INIT" || txt == "STORE";
+
+    if (isMembraneKey)
+    {
+        auto bounds = button.getLocalBounds().toFloat().reduced(3.0f, 2.0f);
+        const Colour edge = txt == "CART" ? Colour(0xff35c8ad)
+                          : txt == "PARM" ? Colour(0xffbd82d2)
+                          : txt == "INIT" ? Colour(0xffe99b46)
+                                           : Colour(0xff35c8ad);
+        g.setColour(Colour(0xff090b0d));
+        g.fillRoundedRectangle(bounds, 3.0f);
+        g.setColour(edge.withAlpha(0.8f));
+        g.drawRoundedRectangle(bounds, 3.0f, 1.2f);
+
+        auto key = bounds.reduced(2.0f, 1.5f);
+        if (isButtonDown)
+            key = key.translated(0.0f, 1.0f);
+        ColourGradient keyGrad(edge.withAlpha(0.42f), key.getX(), key.getY(),
+                               Colour(0xff25292d), key.getRight(), key.getBottom(), false);
+        g.setGradientFill(keyGrad);
+        g.fillRoundedRectangle(key, 2.0f);
+        g.setColour(Colours::white.withAlpha(isButtonDown ? 0.12f : 0.3f));
+        g.drawLine(key.getX() + 1.0f, key.getY() + 0.5f,
+                   key.getRight() - 1.0f, key.getY() + 0.5f, 1.0f);
+
+        const auto led = Rectangle<float>(key.getCentreX() - 2.5f, key.getY() + 2.0f, 5.0f, 2.5f);
+        g.setColour(Colour(0xff070809));
+        g.fillRoundedRectangle(led.expanded(1.0f), 1.5f);
+        g.setColour(txt == "INIT" ? Colour(0xffff563f) : Colour(0xff39ff74));
+        g.fillRoundedRectangle(led, 1.0f);
+        g.setColour(Colours::white.withAlpha(0.45f));
+        g.drawLine(led.getX() + 0.8f, led.getY() + 0.4f, led.getRight() - 0.8f, led.getY() + 0.4f, 0.6f);
+        return;
+    }
+
     // Tasti tridimensionali incassati compatti stile Yamaha DX7 (immagine allegata)
     auto bezel = button.getLocalBounds().toFloat().reduced(5.0f, 5.5f);
 
@@ -408,11 +521,11 @@ void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour
     auto key = bezel.reduced(2.0f);
     if (isButtonDown) key = key.translated(0.0f, 1.0f);
 
-    String txt = button.getButtonText().toUpperCase();
+    const String buttonText = button.getButtonText().toUpperCase();
     Colour baseCol = fillColour;
-    if (txt.contains("PARM") || txt.contains("STORE"))
+    if (buttonText.contains("PARM") || buttonText.contains("STORE"))
         baseCol = fillColour.brighter(0.25f);
-    else if (txt.contains("OPT"))
+    else if (buttonText.contains("OPT"))
         baseCol = Colour(0xff2b303a);    // Antracite per Options
 
     if (isMouseOverButton) baseCol = baseCol.brighter(0.15f);
@@ -429,6 +542,22 @@ void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour
     g.drawLine(key.getX() + 1.0f, key.getY() + 0.5f, key.getRight() - 1.0f, key.getY() + 0.5f, 1.1f);
     g.setColour(Colours::black.withAlpha(0.65f));
     g.drawRoundedRectangle(key, 2.0f, 0.9f);
+}
+
+void DXLookNFeel::drawButtonText(Graphics& g, TextButton& button, bool isMouseOverButton, bool isButtonDown)
+{
+    const auto text = button.getButtonText().toUpperCase();
+    if (text == "CART" || text == "PARM" || text == "INIT" || text == "STORE")
+    {
+        g.setColour(button.findColour(button.getToggleState() ? TextButton::textColourOnId
+                                                              : TextButton::textColourOffId));
+        g.setFont(Font(FontOptions().withHeight(8.5f).withStyle("Bold")));
+        auto textBounds = button.getLocalBounds().reduced(2, 0).withTrimmedTop(12);
+        g.drawFittedText(button.getButtonText(), textBounds, Justification::centred, 1);
+        return;
+    }
+
+    LookAndFeel_V4::drawButtonText(g, button, isMouseOverButton, isButtonDown);
 }
 
 void DXLookNFeel::drawLinearSlider(Graphics& g, int x, int y, int width, int height,

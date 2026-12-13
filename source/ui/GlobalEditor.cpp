@@ -193,7 +193,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     output->setExplicitFocusOrder(8);
     output->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     output->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    output->setBounds(187, 60, 30, 30);
+    output->setBounds(192, 60, 30, 30);
     binder->addAndAttach(std::move(output));
 
     auto tune = std::make_unique<DXSlider>(IDs::masterTuneAdj.name);
@@ -376,6 +376,7 @@ void GlobalEditor::paint(juce::Graphics& g) {
                              Colour(0xff292929), 0.0f, bounds.getBottom(), false);
     g.setGradientFill(plateGrad);
     g.fillRoundedRectangle(bounds, 5.0f);
+    DXLookNFeel::drawSurfaceGrain(g, bounds, 0x6200u);
 
     // Smussatura 3D esterna
     g.setColour(Colours::white.withAlpha(0.14f));
@@ -426,6 +427,16 @@ void GlobalEditor::paint(juce::Graphics& g) {
     g.drawRoundedRectangle(18.0f, 44.0f, 134.0f, 26.0f, 3.0f, 1.2f);
     g.setColour(Colours::white.withAlpha(0.16f));
     g.drawLine(20.0f, 70.5f, 150.0f, 70.5f, 1.0f);
+    Path screenGlare;
+    screenGlare.startNewSubPath(19.0f, 45.0f);
+    screenGlare.lineTo(82.0f, 45.0f);
+    screenGlare.lineTo(59.0f, 69.0f);
+    screenGlare.lineTo(19.0f, 69.0f);
+    screenGlare.closeSubPath();
+    ColourGradient screenGlareGrad(Colours::white.withAlpha(0.08f), 19.0f, 45.0f,
+                                   Colours::white.withAlpha(0.01f), 78.0f, 69.0f, false);
+    g.setGradientFill(screenGlareGrad);
+    g.fillPath(screenGlare);
 
     // 6. Alloggiamento incassato Display Algoritmo (centro)
     auto algoRect = algoDisplay->getBounds().toFloat().expanded(2.0f);

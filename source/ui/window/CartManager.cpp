@@ -233,7 +233,7 @@ void CartManager::resized() {
 }
 
 void CartManager::paint(Graphics &g) {
-    g.fillAll(DXLookNFeel::lightBackground);
+    DXLookNFeel::drawHardwarePanel(g, getLocalBounds().toFloat(), 0x6900u);
 }
 
 void CartManager::updateCartFilename() {

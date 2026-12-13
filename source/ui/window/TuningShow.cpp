@@ -21,6 +21,7 @@
 //[/Headers]
 
 #include "TuningShow.h"
+#include "../DXLookNFeel.h"
 
 
 //[MiscUserDefs] You can add your own user definitions and misc code here...
@@ -34,9 +35,10 @@ TuningShow::TuningShow () {
     tabbedComponent.reset (new TabbedComponent (TabbedButtonBar::TabsAtTop));
     addAndMakeVisible (tabbedComponent.get());
     tabbedComponent->setTabBarDepth (30);
-    tabbedComponent->addTab (translate("Tuning"), Colours::lightgrey, new TableListBox(), true, 0);
-    tabbedComponent->addTab (translate("SCL"), Colours::lightgrey, new TextEditor(), true, 1);
-    tabbedComponent->addTab (translate("KBM"), Colours::lightgrey, new TextEditor(), true, 2);
+    const auto panelColour = Colour(0xff292929);
+    tabbedComponent->addTab (translate("Tuning"), panelColour, new TableListBox(), true, 0);
+    tabbedComponent->addTab (translate("SCL"), panelColour, new TextEditor(), true, 1);
+    tabbedComponent->addTab (translate("KBM"), panelColour, new TextEditor(), true, 2);
     tabbedComponent->setCurrentTabIndex (0);
 
     tabbedComponent->setBounds (0, 0, 500, 400);
@@ -80,7 +82,7 @@ void TuningShow::paint (Graphics& g) {
     //[UserPrePaint] Add your own custom painting code here..
     //[/UserPrePaint]
 
-    g.fillAll (Colour (0xff323e44));
+    DXLookNFeel::drawHardwarePanel(g, getLocalBounds().toFloat(), 0x6a00u);
 
     //[UserPaint] Add your own custom painting code here..
     //[/UserPaint]

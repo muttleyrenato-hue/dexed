@@ -1,6 +1,7 @@
 #include "IroiFxWindow.h"
 
 #include "../../PluginProcessor.h"
+#include "../DXLookNFeel.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -260,10 +261,7 @@ namespace
         void paint(juce::Graphics& g) override
         {
             const auto bounds = getLocalBounds().toFloat();
-            g.setColour(juce::Colour(0xff3f3f3f));
-            g.fillRoundedRectangle(bounds, 5.0f);
-            g.setColour(juce::Colour(0xff4a4a4a));
-            g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
+            DXLookNFeel::drawHardwarePanel(g, bounds, (std::uint32_t)getY() + 0x6400u);
         }
 
     private:
@@ -492,7 +490,7 @@ namespace
     {
     public:
         explicit IroiV76Window(DexedAudioProcessor& processor)
-            : juce::DocumentWindow("Iroi V76", juce::Colour(0xff20262b),
+            : juce::DocumentWindow("Iroi V76", juce::Colour(0xff292929),
                                    juce::DocumentWindow::allButtons, true)
         {
             setUsingNativeTitleBar(false);
@@ -526,7 +524,7 @@ namespace
 
         void paint(juce::Graphics& g) override
         {
-            g.fillAll(juce::Colour(0xff252525));
+            DXLookNFeel::drawHardwarePanel(g, getLocalBounds().toFloat(), 0x6500u);
         }
 
         void resized() override
@@ -558,7 +556,7 @@ std::unique_ptr<juce::Component> makeIroiFxPanel(DexedAudioProcessor& processor)
 }
 
 IroiFxWindow::IroiFxWindow(DexedAudioProcessor& processor)
-    : juce::DocumentWindow("Iroi FX", juce::Colour(0xff20262b),
+    : juce::DocumentWindow("Iroi FX", juce::Colour(0xff292929),
                            juce::DocumentWindow::allButtons, true)
 {
     setUsingNativeTitleBar(false);

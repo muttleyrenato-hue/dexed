@@ -20,6 +20,7 @@
 //[Headers] You can add your own extra header files here...
 #include "../../debugger/Logger.h"
 #include "../component/DXComponents.h"
+#include "../DXLookNFeel.h"
 #include "parameter/Model.h"
 //[/Headers]
 
@@ -398,7 +399,7 @@ void ParamDialog::paint (juce::Graphics& g) {
 
     //[/UserPrePaint]
 
-    g.fillAll (juce::Colour (0xff3c322f)); {
+    DXLookNFeel::drawHardwarePanel(g, getLocalBounds().toFloat(), 0x6800u); {
         int x = 20, y = 16, width = 276, height = 23;
         juce::String text (TRANS ("Pitch Bend Range"));
         juce::Colour fillColour = juce::Colours::white;
@@ -804,7 +805,7 @@ With the switch in the 12 (unlighted) position, transposition stays with the key
         DialogWindow::LaunchOptions options;
         options.content.setOwned(te);
         options.dialogTitle = "Transposition Help";
-        options.dialogBackgroundColour = Colour(0xFF323E44);
+        options.dialogBackgroundColour = Colour(0xff292929);
         options.escapeKeyTriggersCloseButton = true;
         options.useNativeTitleBar = false;
         options.resizable = false;

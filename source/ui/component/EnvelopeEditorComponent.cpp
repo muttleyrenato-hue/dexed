@@ -1,4 +1,5 @@
 #include "EnvelopeEditorComponent.h"
+#include "../DXLookNFeel.h"
 #include "parameter/Model.h"
 #include <cmath>
 using namespace juce;
@@ -205,6 +206,8 @@ void EnvelopePanel::paint(Graphics &g) {
     float fw = (float)getWidth();
     float fh = (float)getHeight() - 70.0f;
     int h = (int)fh;
+    DXLookNFeel::drawMetalSurface(g, Rectangle<float>(0.0f, fh, fw, 70.0f),
+                                  0x6700u + (std::uint32_t)opIndex);
     drawLedBg(g, fw, fh);
 
     int r[4], l[4];
@@ -241,6 +244,7 @@ void EnvelopePanel::paint(Graphics &g) {
     g.setFont(Font(FontOptions().withHeight(12.0f).withStyle("Bold")));
     g.drawText("OP" + String(opIndex+1), 6, 4, 60, 16, Justification::left, true);
     drawLedGlare(g, fw, fh);
+    DXLookNFeel::drawHardwareBevel(g, getLocalBounds().toFloat());
 }
 
 EnvelopeEditorComponent::EnvelopeEditorComponent(DexedAudioProcessor &proc) {

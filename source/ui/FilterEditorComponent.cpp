@@ -1,4 +1,5 @@
 #include "FilterEditorComponent.h"
+#include "DXLookNFeel.h"
 
 #include <sst/filters/FilterConfiguration.h>
 #include "../parameter/Model.h"
@@ -166,7 +167,7 @@ FilterEditorComponent::~FilterEditorComponent()
 
 void FilterEditorComponent::paint(juce::Graphics& graphics)
 {
-    graphics.fillAll(juce::Colour(0xff202326));
+    DXLookNFeel::drawHardwarePanel(graphics, getLocalBounds().toFloat(), 0x6300u);
     graphics.setColour(juce::Colour(0xff00e5a8));
     graphics.setFont(juce::Font(juce::FontOptions().withHeight(20.0f).withStyle("Bold")));
     graphics.drawText("SURGE XT FILTER", 20, 12, getWidth() - 40, 28,

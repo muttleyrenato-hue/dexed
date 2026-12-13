@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "../DXLookNFeel.h"
 #include "BinaryData.h"
 #include "../../debugger/Logger.h"
 
@@ -10,7 +11,7 @@ public:
     std::unique_ptr<juce::HyperlinkButton> dexed; // changed to std::unique_ptr from juce::ScopedPointer
     std::unique_ptr<juce::HyperlinkButton> surge; // changed to std::unique_ptr from juce::ScopedPointer
 
-    AboutBox() : juce::DialogWindow("About", juce::Colour(0xFF000000), true),
+    AboutBox() : juce::DialogWindow("About", juce::Colour(0xff292929), true),
         dexed(std::make_unique<juce::HyperlinkButton>("https://asb2m10.github.io/dexed/", juce::URL("https://asb2m10.github.io/dexed/"))),
         surge(std::make_unique<juce::HyperlinkButton>("https://surge-synthesizer.github.io/", juce::URL("https://surge-synthesizer.github.io/")))
     {
@@ -42,7 +43,8 @@ public:
     }
 
     void paint(juce::Graphics &g) override {
-        g.fillAll(juce::Colour(0xFF554F46));
+        DXLookNFeel::drawMetalSurface(g, getLocalBounds().toFloat(), 0x6b00u);
+        DXLookNFeel::drawHardwareBevel(g, getLocalBounds().toFloat());
         g.drawImage(logo_png, 0, 10, logo_png.getWidth(), logo_png.getHeight(),
                      0, 0, logo_png.getWidth(), logo_png.getHeight());
         g.setFont(20);

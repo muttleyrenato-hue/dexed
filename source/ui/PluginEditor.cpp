@@ -123,6 +123,16 @@ void DexedAudioProcessorEditor::paint (Graphics& g) {
                                Colour(0xff0d0e11), 0.0f, h, false);
     g.setGradientFill(chassisGrad);
     g.fillRect(0.0f, 0.0f, w, h);
+    DXLookNFeel::drawSurfaceGrain(g, Rectangle<float>(0.0f, 0.0f, w, h), 0x1800u);
+
+    ColourGradient railGrad(Colour(0xff777b7e), 0.0f, 0.0f,
+                            Colour(0xff25282b), 5.0f, 0.0f, false);
+    g.setGradientFill(railGrad);
+    g.fillRect(0.0f, 0.0f, 5.0f, h);
+    g.fillRect(w - 5.0f, 0.0f, 5.0f, h);
+    g.setColour(Colours::white.withAlpha(0.22f));
+    g.drawVerticalLine(4, 0.0f, h);
+    g.drawVerticalLine((int)w - 5, 0.0f, h);
 
     // Effetto micro-spazzolatura orizzontale del metallo
     g.setColour(Colours::white.withAlpha(0.015f));
@@ -207,7 +217,7 @@ void DexedAudioProcessorEditor::tuningShow() {
     DialogWindow::LaunchOptions options;
     options.content.setOwned(te);
     options.dialogTitle = "Current Tuning";
-    options.dialogBackgroundColour = Colour(0xFF323E44);
+    options.dialogBackgroundColour = Colour(0xff292929);
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = false;
     options.resizable = false;
@@ -229,7 +239,7 @@ public:
 
 void DexedAudioProcessorEditor::parmShow() {
     auto param = new ParamDialog(processor->parameters, *processor);
-    param->setColour(AlertWindow::backgroundColourId, Colour(0xFF323E44));
+    param->setColour(AlertWindow::backgroundColourId, Colour(0xff292929));
     param->setDialogValues(processor->controllers, processor->sysexComm, processor->showKeyboard, processor->getZoomFactor());
     param->setIsStandardTuning(processor->synthTuningState->is_standard_tuning() );
     param->setTuningCallback([this](ParamDialog *p, ParamDialog::TuningAction which) {
@@ -267,7 +277,7 @@ void DexedAudioProcessorEditor::parmShow() {
                                };
     param->setGeneralCallback(generalCallback);
 
-    dexedParameterDialog = std::make_unique<DexedDialogWindow>("dexed Parameters", Colour(0xFF323E44));
+    dexedParameterDialog = std::make_unique<DexedDialogWindow>("dexed Parameters", Colour(0xff292929));
     dexedParameterDialog->setContentOwned(param, true);
     frameComponent.addAndMakeVisible(dexedParameterDialog.get());
     dexedParameterDialog->centreAroundComponent(&frameComponent, param->getWidth(), param->getHeight() + dexedParameterDialog->getTitleBarHeight());

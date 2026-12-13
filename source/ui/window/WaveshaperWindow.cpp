@@ -1,5 +1,6 @@
 #include "WaveshaperWindow.h"
 
+#include "../DXLookNFeel.h"
 #include "../../parameter/Model.h"
 #include "../../parameter/DexedApvts.h"
 #include <sst/waveshapers/WaveshaperConfiguration.h>
@@ -59,7 +60,7 @@ namespace
 
         void paint(juce::Graphics& graphics) override
         {
-            graphics.fillAll(juce::Colour(0xff171b1f));
+            DXLookNFeel::drawHardwarePanel(graphics, getLocalBounds().toFloat(), 0x6600u);
         }
 
         void resized() override
@@ -111,7 +112,7 @@ namespace
 }
 
 WaveshaperWindow::WaveshaperWindow(DexedApvts& parameters)
-    : juce::DocumentWindow("Surge Waveshaper", juce::Colour(0xff20262b),
+    : juce::DocumentWindow("Surge Waveshaper", juce::Colour(0xff292929),
                            juce::DocumentWindow::allButtons, true)
 {
     setUsingNativeTitleBar(false);
