@@ -193,7 +193,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     transpose->setExplicitFocusOrder(9);
     transpose->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     transpose->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    transpose->setBounds(202, 60, 34, 34);
+    transpose->setBounds(237, 62, 26, 26);
     binder->addAndAttach(std::move(transpose));
 
     auto pitchModSens = std::make_unique<DXSlider>(IDs::pitchModSens.name);
@@ -207,7 +207,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     output->setExplicitFocusOrder(8);
     output->setSliderStyle(juce::Slider::RotaryVerticalDrag);
     output->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    output->setBounds(157, 60, 34, 34);
+    output->setBounds(187, 60, 30, 30);
     binder->addAndAttach(std::move(output));
 
     auto tune = std::make_unique<DXSlider>(IDs::masterTuneAdj.name);
@@ -230,7 +230,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     monoMode = std::make_unique<juce::ToggleButton>(IDs::monoMode.name);
     monoMode->setExplicitFocusOrder(10);
     monoMode->setButtonText(juce::String());
-    monoMode->setBounds(249, 65, 48, 26);
+    monoMode->setBounds(283, 66, 30, 20);
     monoMode->onStateChange = [this]() {
         repaint();
     };
@@ -298,7 +298,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     fxButton.reset(new juce::TextButton("fxButton"));
     addAndMakeVisible(fxButton.get());
     fxButton->setButtonText(TRANS("FX"));
-    fxButton->setBounds(154, 36, 36, 20);
+    fxButton->setBounds(154, 60, 32, 20);
 
     envButton.reset(new juce::TextButton("envButton"));
     addAndMakeVisible(envButton.get());
@@ -308,7 +308,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     wsButton = std::make_unique<juce::TextButton>("WS");
     addAndMakeVisible(wsButton.get());
     wsButton->setButtonText("WS");
-    wsButton->setBounds(154, 60, 36, 20);
+    wsButton->setBounds(154, 36, 36, 20);
 
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());
@@ -460,10 +460,10 @@ void GlobalEditor::paint(juce::Graphics& g) {
     // Sezione sinistra (Master / Filter / Tune)
     g.drawText("Cutoff", 229, 43, 44, 12, Justification::centred, false);
     g.drawText("Reso", 273, 43, 44, 12, Justification::centred, false);
-    g.drawText("Tune", 185, 43, 42, 12, Justification::centred, false);
-    g.drawText("Level", 153, 94, 42, 12, Justification::centred, false);
-    g.drawText("Transpose", 196, 94, 48, 12, Justification::centred, false);
-    g.drawText("Mono", 252, 88, 44, 12, Justification::centred, false);
+    g.drawText("Tune", 190, 43, 34, 12, Justification::centred, false);
+    g.drawText("Level", 184, 94, 36, 12, Justification::centred, false);
+    g.drawText("Transpose", 224, 94, 52, 12, Justification::centred, false);
+    g.drawText("Mono", 280, 91, 36, 12, Justification::centred, false);
 
     // Sezione centrale (Algorithm & Feedback)
     g.drawText("Algorithm", 335, 14, 152, 13, Justification::centred, false);
@@ -486,7 +486,7 @@ void GlobalEditor::paint(juce::Graphics& g) {
     g.drawText("Level", 736, 44, 122, 12, Justification::centred, false);
     g.drawText("Rate", 736, 129, 122, 12, Justification::centred, false);
 
-    // 9. Tre LED fisici reali (Mono, LFO Sync, Osc Sync)
+    // 9. LED fisici LFO Sync e Osc Sync
     auto drawLed = [&g](float lx, float ly, bool active) {
         g.setColour(Colour(0xff090a0c));
         g.fillEllipse(lx + 1.0f, ly + 1.0f, 10.0f, 10.0f);
@@ -507,7 +507,6 @@ void GlobalEditor::paint(juce::Graphics& g) {
             g.fillEllipse(lx + 3.0f, ly + 3.0f, 6.0f, 6.0f);
         }
     };
-    drawLed(301.0f, 71.0f, monoMode->getToggleState());
     drawLed(620.0f, 103.0f, lfoSync->getToggleState());
     drawLed(706.0f, 103.0f, oscSync->getToggleState());
 }
