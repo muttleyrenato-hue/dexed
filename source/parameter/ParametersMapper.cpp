@@ -89,10 +89,12 @@ void DexedAudioProcessor::mapParameters() {
         fx.uiGain = newValue;
     });
 
-    parameters.mapTo(IDs::masterTuneAdj.name, [this](float newValue) {
+    auto applyMasterTune = [this](float newValue) {
         int32_t tune = ( (newValue/2+0.5) * 0x4000) - 0x2000;
         controllers.masterTune = ((float) (tune << 11)) * (1.0/12);
-    });
+    };
+    parameters.mapTo(IDs::masterTuneAdj.name, applyMasterTune);
+    applyMasterTune(parameters.getRawParameterValue(IDs::masterTuneAdj.name)->load());
 
     parameters.mapTo(IDs::monoMode.name, [this](float newValue) {
         command.push([](DexedAudioProcessor &proc) {

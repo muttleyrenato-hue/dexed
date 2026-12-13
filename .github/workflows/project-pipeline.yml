@@ -49,5 +49,4 @@ jobs:
         name: windows-bin
         path: |
           ${{github.workspace}}/build/source/Dexed_artefacts/Release/VST3/*
-          ${{github.workspace}}/build/source/Dexed_artefacts/Release/Standalone/*
           ${{github.workspace}}/build/source/Dexed_artefacts/Release/CLAP/*

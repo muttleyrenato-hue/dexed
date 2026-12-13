@@ -88,7 +88,9 @@ DexedAudioProcessor::DexedAudioProcessor()
         parameters.getRawParameterValue(IDs::wsType.toString()),
         parameters.getRawParameterValue(IDs::wsDrive.toString()),
         parameters.getRawParameterValue(IDs::wsModulation.toString()),
-        parameters.getRawParameterValue(IDs::wsBias.toString()));
+        parameters.getRawParameterValue(IDs::wsBias.toString()),
+        parameters.getRawParameterValue(IDs::wsLowCut.toString()),
+        parameters.getRawParameterValue(IDs::wsHighCut.toString()));
     iroiRandomizer = std::make_unique<IroiRandomizer>(parameters, iroiFx.getUiState());
 
     Exp2::init();
@@ -270,6 +272,7 @@ pdfx::IroiFx::Params DexedAudioProcessor::readIroiParameters() const
 
 //==============================================================================
 void DexedAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
+    engineMsfa.setWaveshaperSampleRate(static_cast<float>(sampleRate));
     Freqlut::init(sampleRate);
     Lfo::init(sampleRate);
     PitchEnv::init(sampleRate);

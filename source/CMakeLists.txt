@@ -1,6 +1,6 @@
 set(BaseTargetName Dexed)
 
-set(DEXED_JUCE_FORMATS Standalone)
+set(DEXED_JUCE_FORMATS)
 
 if(NOT DEXED_SKIP_VST3)
   list(APPEND DEXED_JUCE_FORMATS VST3)

@@ -54,7 +54,9 @@ public:
     virtual void render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf,
                         int32_t feedback_gain, DexedWaveshaperAdapter *waveshapers = nullptr);
     void setWaveshaperParameters(std::atomic<float>* type, std::atomic<float>* drive,
-                                 std::atomic<float>* modulation, std::atomic<float>* bias);
+                                 std::atomic<float>* modulation, std::atomic<float>* bias,
+                                 std::atomic<float>* lowCut, std::atomic<float>* highCut);
+    void setWaveshaperSampleRate(float sampleRate);
 protected:
     AlignedBuf<int32_t, N>buf_[2];
     const static FmAlgorithm algorithms[32];
@@ -63,6 +65,9 @@ private:
     std::atomic<float>* waveshaperDrive = nullptr;
     std::atomic<float>* waveshaperModulation = nullptr;
     std::atomic<float>* waveshaperBias = nullptr;
+    std::atomic<float>* waveshaperLowCut = nullptr;
+    std::atomic<float>* waveshaperHighCut = nullptr;
+    std::atomic<float> waveshaperSampleRate { 44100.0f };
 };
 
 #endif  // __FM_CORE_H

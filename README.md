@@ -13,8 +13,9 @@ goes beyond the DX7 should and will be a fork of this project. This is to keep t
 the original machine.
 
 The Modern (24-bit) engine (the default) integrates Surge XT waveshapers between operators. Use the
-WS button to select a waveshaper and edit its drive, modulation amount, and bias; Mark I
-and OPL continue to use their original renderers.
+WS button to select a waveshaper and edit its drive, modulation amount, bias, and low/high cut
+filters. The default master tuning is A=432 Hz; Mark I and OPL continue to use their original
+renderers.
 
 Dexed is licensed on the GPL v3. The msfa component (acronym for music synthesizer for android, see msfa
 in the source folder) stays on the Apache 2.0 license to be able to collaborate between projects.

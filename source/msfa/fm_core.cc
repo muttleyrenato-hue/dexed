@@ -93,11 +93,18 @@ void FmCore::dump() {
 }
 
 void FmCore::setWaveshaperParameters(std::atomic<float>* type, std::atomic<float>* drive,
-                                     std::atomic<float>* modulation, std::atomic<float>* bias) {
+                                     std::atomic<float>* modulation, std::atomic<float>* bias,
+                                     std::atomic<float>* lowCut, std::atomic<float>* highCut) {
     waveshaperType = type;
     waveshaperDrive = drive;
     waveshaperModulation = modulation;
     waveshaperBias = bias;
+    waveshaperLowCut = lowCut;
+    waveshaperHighCut = highCut;
+}
+
+void FmCore::setWaveshaperSampleRate(float sampleRate) {
+    waveshaperSampleRate.store(sampleRate, std::memory_order_relaxed);
 }
 
 void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf,
@@ -116,6 +123,11 @@ void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t 
         ? 1.0f : waveshaperModulation->load(std::memory_order_relaxed);
     const float bias = waveshaperBias == nullptr
         ? 0.0f : waveshaperBias->load(std::memory_order_relaxed);
+    const float lowCut = waveshaperLowCut == nullptr
+        ? 20.0f : waveshaperLowCut->load(std::memory_order_relaxed);
+    const float highCut = waveshaperHighCut == nullptr
+        ? 20000.0f : waveshaperHighCut->load(std::memory_order_relaxed);
+    const float sampleRate = waveshaperSampleRate.load(std::memory_order_relaxed);
     for (int op = 0; op < 6; op++) {
         int flags = alg.ops[op];
         bool add = (flags & OUT_BUS_ADD) != 0;
@@ -152,7 +164,8 @@ void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t 
                         const int32_t feedback = (y0 + y) >> (feedback_shift + 1);
                         std::fill_n(feedbackMod + i, 4, feedback);
                         waveshapers[op].processBlock(carrier + i, feedbackMod + i, shaped + i, 4,
-                                                     type, drive, modulation, bias);
+                                                     type, drive, modulation, bias,
+                                                     lowCut, highCut, sampleRate);
 
                         int32_t gain = gain1 + dgain * (i + 1);
                         for (int lane = 0; lane < 4; ++lane) {
@@ -171,7 +184,8 @@ void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t 
                     fb_buf[1] = y;
                 } else {
                     waveshapers[op].processBlock(carrier, modulator, shaped, N, type,
-                                                 drive, modulation, bias);
+                                                 drive, modulation, bias,
+                                                 lowCut, highCut, sampleRate);
                     int32_t gain = gain1;
                     const int32_t dgain = (gain2 - gain1 + (N >> 1)) >> LG_N;
                     for (int i = 0; i < N; ++i) {

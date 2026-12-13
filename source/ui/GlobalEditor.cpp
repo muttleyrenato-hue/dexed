@@ -308,7 +308,7 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     wsButton = std::make_unique<juce::TextButton>("WS");
     addAndMakeVisible(wsButton.get());
     wsButton->setButtonText("WS");
-    wsButton->setBounds(154, 60, 36, 20);
+    wsButton->setBounds(110, 3, 36, 20);
 
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());

@@ -4,6 +4,7 @@
 #include "../debugger/Logger.h"
 #include <sst/waveshapers/WaveshaperConfiguration.h>
 #include <array>
+#include <cmath>
 #include <string>
 #include <tuple>
 
@@ -89,7 +90,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
         IDs::masterTuneAdj.parameter(),
         "Master Tune Adj",
         juce::NormalisableRange<float>(-1.0f, 1.0f, 0.001f),
-        0.0f));
+        static_cast<float>(12.0 * std::log2(432.0 / 440.0))));
 
     for (int i=0;i<4;i++) {
         params.add(std::make_unique<ParameterDx>(IDs::pitchEgRate.idx(i), 99));
@@ -180,6 +181,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
     params.add(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID(IDs::wsBias.toString(), 1), "Waveshaper Bias",
         juce::NormalisableRange<float>(-1.0f, 1.0f, 0.001f), 0.0f));
+    juce::NormalisableRange<float> wsCutoffRange(20.0f, 20000.0f, 1.0f);
+    wsCutoffRange.setSkewForCentre(1000.0f);
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID(IDs::wsLowCut.toString(), 1), "Waveshaper Low Cut",
+        wsCutoffRange, 20.0f));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID(IDs::wsHighCut.toString(), 1), "Waveshaper High Cut",
+        wsCutoffRange, 20000.0f));
 
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeUp, 48));
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeDown, 48));

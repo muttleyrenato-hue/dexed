@@ -85,6 +85,8 @@ namespace IDs {
             DECLARE_ID(wsDrive)
             DECLARE_ID(wsModulation)
             DECLARE_ID(wsBias)
+            DECLARE_ID(wsLowCut)
+            DECLARE_ID(wsHighCut)
 
         DECLARE_ID(profile)
             DECLARE_ID(midiCCMappings)
