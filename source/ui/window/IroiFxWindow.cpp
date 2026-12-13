@@ -260,7 +260,7 @@ namespace
         void paint(juce::Graphics& g) override
         {
             const auto bounds = getLocalBounds().toFloat();
-            g.setColour(juce::Colour(0xff252b31));
+            g.setColour(juce::Colour(0xff3f3f3f));
             g.fillRoundedRectangle(bounds, 5.0f);
             g.setColour(juce::Colour(0xff4a4a4a));
             g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
@@ -526,7 +526,7 @@ namespace
 
         void paint(juce::Graphics& g) override
         {
-            g.fillAll(juce::Colour(0xff171b1f));
+            g.fillAll(juce::Colour(0xff252525));
         }
 
         void resized() override

@@ -52,7 +52,7 @@ void Env::init_sr(double sampleRate) {
     sr_multiplier = (44100.0 / sampleRate) * (1<<24);
 }
 
-void Env::init(const int r[4], const int l[4], int ol, int rate_scaling) {
+void Env::init(const int r[4], const int l[4], int ol, int rate_scaling, float attack_curve) {
     initialised_ = true;
     for (int i = 0; i < 4; i++) {
         rates_[i] = r[i];
@@ -60,6 +60,7 @@ void Env::init(const int r[4], const int l[4], int ol, int rate_scaling) {
     }
     outlevel_ = ol;
     rate_scaling_ = rate_scaling;
+    attack_curve_ = max(-1.0f, min(1.0f, attack_curve));
     level_ = 0;
     down_ = true;
     advance(0);
@@ -85,7 +86,18 @@ int32_t Env::getsample() {
             if (level_ < (jumptarget << 16)) {
                 level_ = jumptarget << 16;
             }
-            level_ += (((17 << 24) - level_) >> 24) * inc_;
+            int32_t increment = (((17 << 24) - level_) >> 24) * inc_;
+            if (ix_ == 0 && attack_curve_ != 0.0f)
+            {
+                const float range = static_cast<float>(attack_target_level_ - attack_start_level_);
+                const float progress = range > 0.0f
+                    ? max(0.0f, min(1.0f,
+                          static_cast<float>(level_ - attack_start_level_) / range))
+                    : 0.0f;
+                const float speed = 1.0f + attack_curve_ * (0.5f - progress);
+                increment = static_cast<int32_t>(increment * speed);
+            }
+            level_ += increment;
             // TODO: should probably be more accurate when inc is large
             if (level_ >= targetlevel_) {
                 level_ = targetlevel_;
@@ -125,6 +137,11 @@ void Env::advance(int newix) {
         // level here is same as Java impl
         targetlevel_ = actuallevel << 16;
         rising_ = (targetlevel_ > level_);
+        if (ix_ == 0)
+        {
+            attack_start_level_ = level_;
+            attack_target_level_ = targetlevel_;
+        }
 
         // rate
         int qrate = (rates_[ix_] * 41) >> 6;
@@ -155,13 +172,14 @@ void Env::advance(int newix) {
     }
 }
 
-void Env::update(const int r[4], const int l[4], int ol, int rate_scaling) {
+void Env::update(const int r[4], const int l[4], int ol, int rate_scaling, float attack_curve) {
     for (int i = 0; i < 4; i++) {
         rates_[i] = r[i];
         levels_[i] = l[i];
     }
     outlevel_ = ol;
     rate_scaling_ = rate_scaling;
+    attack_curve_ = max(-1.0f, min(1.0f, attack_curve));
     if ( down_ ) {
         // for now we simply reset ourselves at level 3
         int newlevel = levels_[2];
@@ -184,6 +202,9 @@ void Env::transfer(Env &src) {
     }
     outlevel_ = src.outlevel_;
     rate_scaling_ = src.rate_scaling_;
+    attack_curve_ = src.attack_curve_;
+    attack_start_level_ = src.attack_start_level_;
+    attack_target_level_ = src.attack_target_level_;
     level_ = src.level_;
     targetlevel_ = src.targetlevel_;
     rising_= src.rising_;

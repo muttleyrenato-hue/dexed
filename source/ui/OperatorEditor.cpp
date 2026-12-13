@@ -232,8 +232,8 @@ void OperatorEditor::paint(juce::Graphics& g) {
     auto bounds = Rectangle<float>(2.0f, 2.0f, 283.0f, 214.0f);
 
     // 1. Piastra metallica 3D del modulo operatore (gradiente luce dall'alto)
-    ColourGradient plateGrad(Colour(0xff272a30), 0.0f, bounds.getY(),
-                             Colour(0xff17191d), 0.0f, bounds.getBottom(), false);
+    ColourGradient plateGrad(Colour(0xff3f3f3f), 0.0f, bounds.getY(),
+                             Colour(0xff292929), 0.0f, bounds.getBottom(), false);
     g.setGradientFill(plateGrad);
     g.fillRoundedRectangle(bounds, 5.0f);
 

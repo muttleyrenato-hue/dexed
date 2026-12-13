@@ -380,8 +380,8 @@ void GlobalEditor::paint(juce::Graphics& g) {
     auto bounds = Rectangle<float>(2.0f, 2.0f, 860.0f, 140.0f);
 
     // 1. Piastra metallica 3D inferiore (coerente con i 6 moduli operatore)
-    ColourGradient plateGrad(Colour(0xff272a30), 0.0f, bounds.getY(),
-                             Colour(0xff14161a), 0.0f, bounds.getBottom(), false);
+    ColourGradient plateGrad(Colour(0xff3f3f3f), 0.0f, bounds.getY(),
+                             Colour(0xff292929), 0.0f, bounds.getBottom(), false);
     g.setGradientFill(plateGrad);
     g.fillRoundedRectangle(bounds, 5.0f);
 

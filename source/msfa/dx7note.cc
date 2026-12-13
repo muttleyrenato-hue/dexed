@@ -140,6 +140,23 @@ int ScaleLevel(int midinote, int break_pt, int left_depth, int right_depth,
     }
 }
 
+float ScaleVelocityAttack(int midinote, int break_pt, int left_depth, int right_depth,
+                          int velocity) {
+    const int offset = midinote - break_pt - 17;
+    const int depth = offset >= 0 ? right_depth : left_depth;
+    const float depth_amount = max(0, min(99, depth)) / 99.0f;
+    const float velocity_amount = velocity < 64
+        ? (velocity - 64) / 64.0f
+        : (velocity - 64) / 63.0f;
+    return depth_amount * velocity_amount;
+}
+
+void ApplyVelocityAttackRate(int rates[4], float velocity_attack) {
+    constexpr int maxRateAdjustment = 3;
+    rates[0] = max(0, min(99, rates[0] + static_cast<int>(
+        std::lround(maxRateAdjustment * velocity_attack))));
+}
+
 static const uint8_t pitchmodsenstab[] = {
     0, 10, 20, 33, 55, 92, 153, 255
 };
@@ -188,7 +205,10 @@ void Dx7Note::init(const uint8_t patch[156], int midinote, int velocity, int cha
         outlevel += ScaleVelocity(velocity, patch[off + 15]);
         outlevel = max(0, outlevel);
         int rate_scaling = ScaleRate(midinote, patch[off + 13]);
-        env_[op].init(rates, levels, outlevel, rate_scaling);
+        const float velocity_attack = ScaleVelocityAttack(
+            midinote, patch[off + 8], patch[off + 9], patch[off + 10], velocity);
+        ApplyVelocityAttackRate(rates, velocity_attack);
+        env_[op].init(rates, levels, outlevel, rate_scaling, velocity_attack);
         
         int mode = patch[off + 17];
         int coarse = patch[off + 18];
@@ -396,7 +416,10 @@ void Dx7Note::update(const uint8_t patch[156], int midinote, int velocity, int c
         outlevel += ScaleVelocity(velocity, patch[off + 15]);
         outlevel = max(0, outlevel);
         int rate_scaling = ScaleRate(midinote, patch[off + 13]);
-        env_[op].update(rates, levels, outlevel, rate_scaling);
+        const float velocity_attack = ScaleVelocityAttack(
+            midinote, patch[off + 8], patch[off + 9], patch[off + 10], velocity);
+        ApplyVelocityAttackRate(rates, velocity_attack);
+        env_[op].update(rates, levels, outlevel, rate_scaling, velocity_attack);
     }
     algorithm_ = patch[134];
     int feedback = patch[135];

@@ -33,10 +33,10 @@ class Env {
   // (ie units of approx .023 dB), with 99 * 32 = nominal full scale. The
   // rate_scaling parameter is in qRate units (ie 0..63).
   void init(const int rates[4], const int levels[4], int outlevel,
-      int rate_scaling);
+      int rate_scaling, float attack_curve = 0.0f);
 
   void update(const int rates[4], const int levels[4], int outlevel,
-      int rate_scaling);
+      int rate_scaling, float attack_curve = 0.0f);
   // Result is in Q24/doubling log format. Also, result is subsampled
   // for every N samples.
   // A couple more things need to happen for this to be used as a gain
@@ -72,6 +72,10 @@ class Env {
   bool rising_;
   int ix_;
   int inc_;
+  // Positive values front-load the attack; negative values ease into it.
+  float attack_curve_ = 0.0f;
+  int32_t attack_start_level_ = 0;
+  int32_t attack_target_level_ = 0;
 #ifdef ACCURATE_ENVELOPE
   int staticcount_;
 #endif
