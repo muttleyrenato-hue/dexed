@@ -22,6 +22,8 @@
 #include "exp2.h"
 #include "fm_op_kernel.h"
 #include "fm_core.h"
+#include "sin.h"
+#include <algorithm>
 
 
 //using namespace std;
@@ -90,10 +92,30 @@ void FmCore::dump() {
 #endif
 }
 
-void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf, int feedback_shift) {
+void FmCore::setWaveshaperParameters(std::atomic<float>* type, std::atomic<float>* drive,
+                                     std::atomic<float>* modulation, std::atomic<float>* bias) {
+    waveshaperType = type;
+    waveshaperDrive = drive;
+    waveshaperModulation = modulation;
+    waveshaperBias = bias;
+}
+
+void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf,
+                    int feedback_shift, DexedWaveshaperAdapter *waveshapers) {
     const int kLevelThresh = 1120;
     const FmAlgorithm alg = algorithms[algorithm];
     bool has_contents[3] = { true, false, false };
+    const int typeIndex = waveshaperType == nullptr
+        ? static_cast<int>(sst::waveshapers::WaveshaperType::wst_soft)
+        : static_cast<int>(waveshaperType->load(std::memory_order_relaxed) + 0.5f);
+    const auto type = static_cast<sst::waveshapers::WaveshaperType>(std::clamp(
+        typeIndex, 0, static_cast<int>(sst::waveshapers::WaveshaperType::n_ws_types) - 1));
+    const float drive = waveshaperDrive == nullptr
+        ? 1.0f : waveshaperDrive->load(std::memory_order_relaxed);
+    const float modulation = waveshaperModulation == nullptr
+        ? 1.0f : waveshaperModulation->load(std::memory_order_relaxed);
+    const float bias = waveshaperBias == nullptr
+        ? 0.0f : waveshaperBias->load(std::memory_order_relaxed);
     for (int op = 0; op < 6; op++) {
         int flags = alg.ops[op];
         bool add = (flags & OUT_BUS_ADD) != 0;
@@ -109,13 +131,70 @@ void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t 
             if (!has_contents[outbus]) {
                 add = false;
             }
+            if (waveshapers != nullptr && type != sst::waveshapers::WaveshaperType::wst_none) {
+                int32_t carrier[N];
+                int32_t shaped[N];
+                int32_t feedbackMod[N];
+                int32_t phase = param.phase;
+                for (int i = 0; i < N; ++i) {
+                    carrier[i] = Sin::lookup(phase);
+                    phase += param.freq;
+                }
+
+                const bool hasModulator = inbus != 0 && has_contents[inbus];
+                const int32_t* modulator = hasModulator ? buf_[inbus - 1].get() : nullptr;
+                const bool hasFeedback = (flags & 0xc0) == 0xc0 && feedback_shift < 16;
+                if (hasFeedback && !hasModulator) {
+                    int32_t y0 = fb_buf[0];
+                    int32_t y = fb_buf[1];
+                    const int32_t dgain = (gain2 - gain1 + (N >> 1)) >> LG_N;
+                    for (int i = 0; i < N; i += 4) {
+                        const int32_t feedback = (y0 + y) >> (feedback_shift + 1);
+                        std::fill_n(feedbackMod + i, 4, feedback);
+                        waveshapers[op].processBlock(carrier + i, feedbackMod + i, shaped + i, 4,
+                                                     type, drive, modulation, bias);
+
+                        int32_t gain = gain1 + dgain * (i + 1);
+                        for (int lane = 0; lane < 4; ++lane) {
+                            if (lane != 0)
+                                gain += dgain;
+                            y0 = y;
+                            y = static_cast<int32_t>(
+                                (static_cast<int64_t>(shaped[i + lane]) * gain) >> 24);
+                            if (add)
+                                outptr[i + lane] += y;
+                            else
+                                outptr[i + lane] = y;
+                        }
+                    }
+                    fb_buf[0] = y0;
+                    fb_buf[1] = y;
+                } else {
+                    waveshapers[op].processBlock(carrier, modulator, shaped, N, type,
+                                                 drive, modulation, bias);
+                    int32_t gain = gain1;
+                    const int32_t dgain = (gain2 - gain1 + (N >> 1)) >> LG_N;
+                    for (int i = 0; i < N; ++i) {
+                        gain += dgain;
+                        const int32_t y = static_cast<int32_t>(
+                            (static_cast<int64_t>(shaped[i]) * gain) >> 24);
+                        if (add)
+                            outptr[i] += y;
+                        else
+                            outptr[i] = y;
+                    }
+                }
+                has_contents[outbus] = true;
+                param.phase += param.freq << LG_N;
+                continue;
+            }
+
             if (inbus == 0 || !has_contents[inbus]) {
                 // todo: more than one op in a feedback loop
                 if ((flags & 0xc0) == 0xc0 && feedback_shift < 16) {
                     // cout << op << " fb " << inbus << outbus << add << endl;
-                    FmOpKernel::compute_fb(outptr, param.phase, param.freq,
-                                           gain1, gain2,
-                                           fb_buf, feedback_shift, add);
+                    FmOpKernel::compute_pure(outptr, param.phase, param.freq,
+                                              gain1, gain2, add);
                 } else {
                     // cout << op << " pure " << inbus << outbus << add << endl;
                     FmOpKernel::compute_pure(outptr, param.phase, param.freq,
@@ -123,9 +202,10 @@ void FmCore::render(int32_t *output, FmOpParams *params, int algorithm, int32_t 
                 }
             } else {
                 // cout << op << " normal " << inbus << outbus << " " << param.freq << add << endl;
-                FmOpKernel::compute(outptr, buf_[inbus - 1].get(),
-                                    param.phase, param.freq, gain1, gain2, add);
+                FmOpKernel::compute_pure(outptr, param.phase, param.freq, gain1, gain2, add);
             }
+            if (waveshapers != nullptr)
+                waveshapers[op].setType(type);
             has_contents[outbus] = true;
         } else if (!add) {
             has_contents[outbus] = false;

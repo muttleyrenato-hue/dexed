@@ -2,6 +2,7 @@
 #include "Model.h"
 #include "PluginProcessor.h"
 #include "../debugger/Logger.h"
+#include <sst/waveshapers/WaveshaperConfiguration.h>
 #include <array>
 #include <string>
 #include <tuple>
@@ -164,6 +165,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
 
     juce::StringArray engineTypeChoices = { "Modern (24-bit)", "Mark I", "OPL Series" };
     params.add(std::make_unique<AudioParameterChoice>(IDs::engineType.parameter(), IDs::engineType.displayName(), engineTypeChoices, 0));
+
+    juce::StringArray waveshaperChoices;
+    for (int i = 0; i < static_cast<int>(sst::waveshapers::WaveshaperType::n_ws_types); ++i)
+        waveshaperChoices.add(sst::waveshapers::wst_names[i]);
+    params.add(std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID(IDs::wsType.toString(), 1), "Waveshaper Type", waveshaperChoices, 1));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID(IDs::wsDrive.toString(), 1), "Waveshaper Drive",
+        juce::NormalisableRange<float>(0.0f, 10.0f, 0.01f), 1.0f));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID(IDs::wsModulation.toString(), 1), "Waveshaper Modulation",
+        juce::NormalisableRange<float>(0.0f, 10.0f, 0.01f), 1.0f));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID(IDs::wsBias.toString(), 1), "Waveshaper Bias",
+        juce::NormalisableRange<float>(-1.0f, 1.0f, 0.001f), 0.0f));
 
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeUp, 48));
     params.add(std::make_unique<ParameterDx>(IDs::pitchRangeDown, 48));

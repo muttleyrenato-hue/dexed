@@ -21,6 +21,8 @@
 #include "fm_op_kernel.h"
 #include "synth.h"
 #include "controllers.h"
+#include "DexedWaveshaperAdapter.h"
+#include <atomic>
 
 
 class FmOperatorInfo {
@@ -49,10 +51,18 @@ public:
     virtual ~FmCore() {};
     static void dump();
     static bool isCarrier(int algorithm, int op);
-    virtual void render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf, int32_t feedback_gain);
+    virtual void render(int32_t *output, FmOpParams *params, int algorithm, int32_t *fb_buf,
+                        int32_t feedback_gain, DexedWaveshaperAdapter *waveshapers = nullptr);
+    void setWaveshaperParameters(std::atomic<float>* type, std::atomic<float>* drive,
+                                 std::atomic<float>* modulation, std::atomic<float>* bias);
 protected:
     AlignedBuf<int32_t, N>buf_[2];
     const static FmAlgorithm algorithms[32];
+private:
+    std::atomic<float>* waveshaperType = nullptr;
+    std::atomic<float>* waveshaperDrive = nullptr;
+    std::atomic<float>* waveshaperModulation = nullptr;
+    std::atomic<float>* waveshaperBias = nullptr;
 };
 
 #endif  // __FM_CORE_H

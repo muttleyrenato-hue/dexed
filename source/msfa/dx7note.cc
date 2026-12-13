@@ -162,6 +162,10 @@ Dx7Note::Dx7Note(std::shared_ptr<TuningState> ts, MTSClient *mtsc)
 
 void Dx7Note::init(const uint8_t patch[156], int midinote, int velocity, int channel, const Controllers *ctrls) {
     initialised_ = true;
+    for (auto& waveshaper : waveshapers_)
+        waveshaper.reset();
+    fb_buf_[0] = 0;
+    fb_buf_[1] = 0;
     currentPatch = patch;
     int rates[4];
     int levels[4];
@@ -334,7 +338,7 @@ void Dx7Note::compute(int32_t *buf, int32_t lfo_val, int32_t lfo_delay, const Co
             params_[op].level_in = level;
         }
     }
-    ctrls->core->render(buf, params_, algorithm_, fb_buf_, fb_shift_);
+    ctrls->core->render(buf, params_, algorithm_, fb_buf_, fb_shift_, waveshapers_);
 }
 
 void Dx7Note::keyup() {

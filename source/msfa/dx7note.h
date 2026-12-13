@@ -75,6 +75,7 @@ private:
     bool initialised_;
     Env env_[6];
     FmOpParams params_[6];
+    DexedWaveshaperAdapter waveshapers_[6];
     PitchEnv pitchenv_;
     int32_t basepitch_[6];
     int32_t fb_buf_[2];

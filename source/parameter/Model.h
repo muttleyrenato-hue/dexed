@@ -81,6 +81,11 @@ namespace IDs {
             DECLARE_META(pitchRangeDown)
             DECLARE_META(pitchStep)
 
+            DECLARE_ID(wsType)
+            DECLARE_ID(wsDrive)
+            DECLARE_ID(wsModulation)
+            DECLARE_ID(wsBias)
+
         DECLARE_ID(profile)
             DECLARE_ID(midiCCMappings)
                 DECLARE_ID(midiCCMapping)

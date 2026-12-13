@@ -23,6 +23,7 @@
 #include "midi/SysexComm.h"
 #include "window/TuningShow.h"
 #include "window/IroiFxWindow.h"
+#include "window/WaveshaperWindow.h"
 #include "../debugger/Logger.h"
 #include "math.h"
 #include <fstream>
@@ -81,6 +82,7 @@ envelopeEditor->setVisible(false);
     global.storeButton->onClick = [this]() { storeProgram(); };
  global.envButton->onClick = [this]() { toggleEnvView(); };
        global.fxButton->onClick = [this]() { showIroiFx(); };
+    global.wsButton->onClick = [this]() { showWaveshaper(); };
 
     rebuildProgramCombobox();
     global.programs->addListener(this);
@@ -261,6 +263,14 @@ void DexedAudioProcessorEditor::parmShow() {
     frameComponent.addAndMakeVisible(dexedParameterDialog.get());
     dexedParameterDialog->centreAroundComponent(&frameComponent, param->getWidth(), param->getHeight() + dexedParameterDialog->getTitleBarHeight());
     dexedParameterDialog->enterModalState(true,{});
+}
+
+void DexedAudioProcessorEditor::showWaveshaper() {
+    if (waveshaperWindow == nullptr)
+        waveshaperWindow = std::make_unique<WaveshaperWindow>(processor->parameters);
+
+    waveshaperWindow->setVisible(true);
+    waveshaperWindow->toFront(true);
 }
 
 void DexedAudioProcessorEditor::initProgram() {

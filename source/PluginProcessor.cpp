@@ -84,6 +84,11 @@ DexedAudioProcessor::DexedAudioProcessor()
 
     mapParameters();
     bindIroiParameters();
+    engineMsfa.setWaveshaperParameters(
+        parameters.getRawParameterValue(IDs::wsType.toString()),
+        parameters.getRawParameterValue(IDs::wsDrive.toString()),
+        parameters.getRawParameterValue(IDs::wsModulation.toString()),
+        parameters.getRawParameterValue(IDs::wsBias.toString()));
     iroiRandomizer = std::make_unique<IroiRandomizer>(parameters, iroiFx.getUiState());
 
     Exp2::init();
@@ -110,7 +115,7 @@ DexedAudioProcessor::DexedAudioProcessor()
     showKeyboard = true;
     
     memset(&voiceStatus, 0, sizeof(VoiceStatus));
-    setEngineType(DEXED_ENGINE_MARKI);
+    setEngineType(DEXED_ENGINE_MODERN);
     
     controllers.pitch_range_up = 3;
     controllers.pitch_range_dn = 3;

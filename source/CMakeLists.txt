@@ -69,6 +69,7 @@ target_sources(${BaseTargetName} PRIVATE
     ui/PluginEditor.cpp
 		ui/window/CartManager.cpp
 		ui/window/IroiFxWindow.cpp
+		ui/window/WaveshaperWindow.cpp
 	ui/DXLookNFeel.cpp
     ui/GlobalEditor.cpp
 	ui/OperatorEditor.cpp
@@ -132,6 +133,7 @@ PRIVATE
     juce::juce_gui_extra
     surgesynthteam_tuningui
     tuning-library
+    sst-waveshapers
     DexedResources
 PUBLIC
     juce::juce_recommended_config_flags

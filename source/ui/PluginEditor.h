@@ -32,6 +32,7 @@
 #include "component/ParameterObserver.h"
 
 class IroiFxWindow;
+class WaveshaperWindow;
 
 //==============================================================================
 /**
@@ -55,10 +56,12 @@ Colour background;
     SharedResourcePointer<DXLookNFeel> lookAndFeel;
     std::unique_ptr<juce::DialogWindow> dexedParameterDialog;
     std::unique_ptr<IroiFxWindow> iroiFxWindow;
+    std::unique_ptr<WaveshaperWindow> waveshaperWindow;
     std::unique_ptr<FileChooser> fileChooser;
     void resetSize();
 void toggleEnvView();
     void showIroiFx();
+    void showWaveshaper();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);
     void storeProgramResponse(AlertWindow *dialog, int response, Cartridge destSysex, File externalFile, bool hasExternalFile);
