@@ -61,6 +61,7 @@ public:
     std::unique_ptr<juce::TextButton> storeButton;
     std::unique_ptr<juce::TextButton> fxButton;
     std::unique_ptr<juce::TextButton> envButton;
+    std::unique_ptr<juce::TextButton> filterButton;
     std::unique_ptr<juce::TextButton> wsButton;
 
 private:

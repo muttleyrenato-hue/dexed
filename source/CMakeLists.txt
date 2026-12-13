@@ -55,6 +55,7 @@ target_sources(${BaseTargetName} PRIVATE
 
 	PluginProcessor.cpp
 	"Iroi M/IroiFx.cpp"
+	filters/PolySurgeFilter.cpp
 
 	PluginData.cpp
 	PluginFx.cpp
@@ -67,6 +68,7 @@ target_sources(${BaseTargetName} PRIVATE
 	engine/EngineOpl.cpp
 
     ui/PluginEditor.cpp
+	ui/FilterEditorComponent.cpp
 		ui/window/CartManager.cpp
 		ui/window/IroiFxWindow.cpp
 		ui/window/WaveshaperWindow.cpp
@@ -133,6 +135,8 @@ PRIVATE
     juce::juce_gui_extra
     surgesynthteam_tuningui
     tuning-library
+    sst-basic-blocks
+    sst-filters
     sst-waveshapers
     DexedResources
 PUBLIC

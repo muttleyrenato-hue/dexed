@@ -80,12 +80,17 @@ fxEditor = makeIroiFxPanel(*processor);
 frameComponent.addAndMakeVisible(fxEditor.get());
 fxEditor->setBounds(2, 1, 863, 435);
 fxEditor->setVisible(false);
+filterEditor = std::make_unique<FilterEditorComponent>(processor->parameters);
+frameComponent.addAndMakeVisible(filterEditor.get());
+filterEditor->setBounds(2, 1, 863, 435);
+filterEditor->setVisible(false);
     global.cartButton->onClick = [this]() { cartShow(); };
     global.parmButton->onClick = [this]() { parmShow(); };
     global.initButton->onClick = [this]() { initProgram(); };
     global.storeButton->onClick = [this]() { storeProgram(); };
  global.envButton->onClick = [this]() { toggleEnvView(); };
        global.fxButton->onClick = [this]() { toggleFxView(); };
+    global.filterButton->onClick = [this]() { toggleFilterView(); };
     global.wsButton->onClick = [this]() { showWaveshaper(); };
 
     rebuildProgramCombobox();
@@ -614,20 +619,36 @@ bool DexedAudioProcessorEditor::keyPressed(const KeyPress& key, Component* origi
 void DexedAudioProcessorEditor::toggleEnvView() {
     showEnvelopes = !showEnvelopes;
     showFx = false;
+    showFilter = false;
     for (int i = 0; i < 6; ++i)
         operators[i]->setVisible(!showEnvelopes);
     envelopeEditor->setVisible(showEnvelopes);
     fxEditor->setVisible(false);
+    filterEditor->setVisible(false);
 }
 
 void DexedAudioProcessorEditor::toggleFxView()
 {
     showFx = !showFx;
     showEnvelopes = false;
+    showFilter = false;
     for (int i = 0; i < 6; ++i)
         operators[i]->setVisible(!showFx);
     envelopeEditor->setVisible(false);
     fxEditor->setVisible(showFx);
+    filterEditor->setVisible(false);
+}
+
+void DexedAudioProcessorEditor::toggleFilterView()
+{
+    showFilter = !showFilter;
+    showEnvelopes = false;
+    showFx = false;
+    for (int i = 0; i < 6; ++i)
+        operators[i]->setVisible(!showFilter);
+    envelopeEditor->setVisible(false);
+    fxEditor->setVisible(false);
+    filterEditor->setVisible(showFilter);
 }
 
 void DexedAudioProcessorEditor::resetSize() {

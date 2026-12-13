@@ -77,14 +77,6 @@ void DexedAudioProcessor::mapParameters() {
         });
     }
 
-    parameters.mapTo(IDs::cutoff.name, [this](float newValue) {
-        fx.uiCutoff = newValue;
-    });
-
-    parameters.mapTo(IDs::resonance.name, [this](float newValue) {
-        fx.uiReso = newValue;
-    });
-
     parameters.mapTo(IDs::output.name, [this](float newValue) {
         fx.uiGain = newValue;
     });

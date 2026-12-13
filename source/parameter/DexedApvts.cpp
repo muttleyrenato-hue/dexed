@@ -3,6 +3,7 @@
 #include "PluginProcessor.h"
 #include "../debugger/Logger.h"
 #include <sst/waveshapers/WaveshaperConfiguration.h>
+#include <sst/filters/FilterConfiguration.h>
 #include <array>
 #include <cmath>
 #include <string>
@@ -65,6 +66,25 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
         "Resonance",
         juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f),
         0.0f));
+
+    juce::StringArray filterTypeChoices;
+    for (const auto& name : sst::filters::filter_type_names)
+        filterTypeChoices.add(name);
+    params.add(std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID("surge_filter_type", 1), "Filter Type",
+        filterTypeChoices, sst::filters::fut_obxd_4pole));
+    params.add(std::make_unique<juce::AudioParameterInt>(
+        juce::ParameterID("surge_filter_subtype", 1), "Filter Subtype",
+        0, 14, sst::filters::st_obxd4pole_24dB));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID("surge_filter_drive", 1), "Filter Drive",
+        juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f), 0.0f));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID("surge_filter_keytrack", 1), "Filter Keytrack",
+        juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f), 0.0f));
+    params.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID("surge_filter_env_depth", 1), "Filter Envelope Depth",
+        juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f), 0.0f));
 
     // DX7 EMULATED PARAMETERS
     // --------------------------------------------------------------------------------------------------

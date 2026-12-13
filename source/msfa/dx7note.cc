@@ -25,6 +25,7 @@
 #include "dx7note.h"
 #include <iostream>
 #include <cmath>
+#include <algorithm>
 
 const int FEEDBACK_BITDEPTH = 8;
 
@@ -436,6 +437,21 @@ void Dx7Note::peekVoiceStatus(VoiceStatus &status) {
         env_[i].getPosition(&status.ampStep[i]);
     }
     pitchenv_.getPosition(&status.pitchStep);
+}
+
+float Dx7Note::getCarrierEnvelopeLevel() const {
+    float level = 0.0f;
+    int carrierCount = 0;
+    for (int op = 0; op < 6; ++op) {
+        if (!FmCore::isCarrier(algorithm_, op))
+            continue;
+
+        const auto amplitude = Exp2::lookup(params_[op].level_in - (14 * (1 << 24)));
+        level += std::clamp(static_cast<float>(amplitude) / static_cast<float>(1 << 24), 0.0f, 1.0f);
+        ++carrierCount;
+    }
+
+    return carrierCount == 0 ? 0.0f : level / static_cast<float>(carrierCount);
 }
 
 /**

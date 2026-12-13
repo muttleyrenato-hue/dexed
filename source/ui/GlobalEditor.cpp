@@ -175,20 +175,6 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     pitchLevel4->setBounds(823, 56, 34, 34);
     binder->addAndAttach(std::move(pitchLevel4));
 
-    auto cutoff = std::make_unique<DXSlider>(IDs::cutoff.name);
-    cutoff->setExplicitFocusOrder(6);
-    cutoff->setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    cutoff->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    cutoff->setBounds(234, 9, 34, 34);
-    binder->addAndAttach(std::move(cutoff));
-
-    auto reso = std::make_unique<DXSlider>(IDs::resonance.name);
-    reso->setExplicitFocusOrder(7);
-    reso->setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    reso->setTextBoxStyle(juce::Slider::NoTextBox, true, 80, 20);
-    reso->setBounds(278, 9, 34, 34);
-    binder->addAndAttach(std::move(reso));
-
     auto transpose = std::make_unique<DXSlider>(IDs::transpose.name);
     transpose->setExplicitFocusOrder(9);
     transpose->setSliderStyle(juce::Slider::RotaryVerticalDrag);
@@ -310,6 +296,11 @@ GlobalEditor::GlobalEditor(DexedAudioProcessor &processor, juce::Component *pare
     wsButton->setButtonText("WS");
     wsButton->setBounds(154, 36, 36, 20);
 
+    filterButton = std::make_unique<juce::TextButton>("filterButton");
+    addAndMakeVisible(filterButton.get());
+    filterButton->setButtonText(TRANS("FLTR"));
+    filterButton->setBounds(150, 84, 36, 20);
+
     programSelector.reset(new ProgramSelector());
     addAndMakeVisible(programSelector.get());
     programSelector->setBounds(153, 115, 112, 18);
@@ -369,6 +360,7 @@ GlobalEditor::~GlobalEditor() {
     storeButton = nullptr;
     fxButton = nullptr;
     envButton = nullptr;
+    filterButton = nullptr;
     wsButton = nullptr;
     monoMode = nullptr;
     programSelector = nullptr;
@@ -457,9 +449,7 @@ void GlobalEditor::paint(juce::Graphics& g) {
     g.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
     g.setColour(Colour(0xffcfd6e0));
 
-    // Sezione sinistra (Master / Filter / Tune)
-    g.drawText("Cutoff", 229, 43, 44, 12, Justification::centred, false);
-    g.drawText("Reso", 273, 43, 44, 12, Justification::centred, false);
+    // Sezione sinistra (Master / Tune)
     g.drawText("Tune", 190, 43, 34, 12, Justification::centred, false);
     g.drawText("Level", 184, 94, 36, 12, Justification::centred, false);
     g.drawText("Transpose", 224, 94, 52, 12, Justification::centred, false);

@@ -30,6 +30,7 @@
 #include "DXLookNFeel.h"
 #include "window/CartManager.h"
 #include "component/ParameterObserver.h"
+#include "FilterEditorComponent.h"
 
 class WaveshaperWindow;
 
@@ -45,8 +46,10 @@ class DexedAudioProcessorEditor  : public AudioProcessorEditor, public ComboBox:
 std::unique_ptr<OperatorEditor> operators[6];
 std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
 std::unique_ptr<Component> fxEditor;
+std::unique_ptr<FilterEditorComponent> filterEditor;
 bool showEnvelopes = false;
 bool showFx = false;
+bool showFilter = false;
 Colour background;
 
     CartManager cartManager;
@@ -61,6 +64,7 @@ Colour background;
     void resetSize();
     void toggleEnvView();
     void toggleFxView();
+    void toggleFilterView();
     void showWaveshaper();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);

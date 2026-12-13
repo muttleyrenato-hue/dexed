@@ -33,6 +33,7 @@
 #include "msfa/tuning.h"
 #include "PluginData.h"
 #include "PluginFx.h"
+#include "filters/PolySurgeFilter.h"
 #include "midi/SysexComm.h"
 #include "engine/EngineMkI.h"
 #include "engine/EngineOpl.h"
@@ -93,10 +94,9 @@ class DexedAudioProcessor  : public AudioProcessor, public MidiInputCallback
 
     int currentProgram;
 
-    /**
-     * Plugin fx (the filter)
-     */
+    /** Post-voice DC blocking and master output trim. */
     PluginFx fx;
+    PolySurgeFilter polyFilter;
     pdfx::IroiFx iroiFx;
     std::atomic<int> iroiSyncTriggers { 0 };
 

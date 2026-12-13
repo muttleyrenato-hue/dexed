@@ -24,43 +24,6 @@
 #include "../JuceLibraryCode/JuceHeader.h"
 
 class PluginFx {
-	float s1,s2,s3,s4;
-	float sampleRate;
-	float sampleRateInv;
-    float d, c;
-	float R24;
-	float rcor24,rcor24Inv;
-    float bright;
-    
-	// 24 db multimode
-    float mm;
-	float mmt;
-	int mmch;
-    inline float NR24(float sample,float g,float lpc);
-
-    // preprocess values taken the UI
-    float rCutoff;
-    float rReso;
-    float rGain;
-
-    // per-sample smoothed coefficients (avoid zipper noise / bypass clicks)
-    float sCutoff;
-    float sReso;
-    float smoothCoef;
-    bool bypassed;
-    
-    // thread values; if these are different from the UI,
-    // it needs to be recalculated.
-    float pReso;
-    float pCutoff;
-    float pGain;
-    
-    // I am still keeping the 2pole w/multimode filter
-    inline float NR(float sample, float g);
-	bool bandPassSw;
-	float rcor,rcorInv;
-    int R;
-    
     float dc_id;
     float dc_od;
     float dc_r;
@@ -68,9 +31,7 @@ class PluginFx {
 public:
     PluginFx();
 
-    // this is set directly by the ui / parameter
-    float uiCutoff;
-    float uiReso;
+    // Master output gain remains post-voice processing.
     float uiGain;
     
     void init(int sampleRate);

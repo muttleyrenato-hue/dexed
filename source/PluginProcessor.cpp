@@ -83,6 +83,14 @@ DexedAudioProcessor::DexedAudioProcessor()
     DXLOG("VERSION " DEXED_VERSION);
 
     mapParameters();
+    polyFilter.setParameters(
+        parameters.getRawParameterValue(IDs::cutoff.name),
+        parameters.getRawParameterValue(IDs::resonance.name),
+        parameters.getRawParameterValue("surge_filter_type"),
+        parameters.getRawParameterValue("surge_filter_subtype"),
+        parameters.getRawParameterValue("surge_filter_drive"),
+        parameters.getRawParameterValue("surge_filter_keytrack"),
+        parameters.getRawParameterValue("surge_filter_env_depth"));
     bindIroiParameters();
     engineMsfa.setWaveshaperParameters(
         parameters.getRawParameterValue(IDs::wsType.toString()),
@@ -279,6 +287,7 @@ void DexedAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) 
     Env::init_sr(sampleRate);
     Porta::init_sr(sampleRate);
     fx.init(sampleRate);
+    polyFilter.prepareToPlay(sampleRate);
     iroiFx.prepare(sampleRate);
 
     vuDecayFactor = VuMeterOutput::getDecayFactor(sampleRate);
@@ -368,6 +377,10 @@ void DexedAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
         for (; i < numSamples; i += N) {
             AlignedBuf<int32_t, N> audiobuf;
             float sumbuf[N];
+            std::array<std::array<float, N>, MAX_ACTIVE_NOTES> voiceBuffers {};
+            std::array<int, MAX_ACTIVE_NOTES> voiceNotes {};
+            std::array<float, MAX_ACTIVE_NOTES> carrierEnvelopes {};
+            std::array<bool, MAX_ACTIVE_NOTES> activeVoices {};
 
             processMidiMessages(it, end, i);
 
@@ -388,6 +401,9 @@ void DexedAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
                         voices[note].dx7_note->updateBasePitches();
                     
                     voices[note].dx7_note->compute(audiobuf.get(), lfovalue, lfodelay, &controllers);
+                    activeVoices[note] = true;
+                    voiceNotes[note] = voices[note].midi_note;
+                    carrierEnvelopes[note] = voices[note].dx7_note->getCarrierEnvelopeLevel();
                     
                     for (int j=0; j < N; ++j) {
                         int32_t val = audiobuf.get()[j];
@@ -397,10 +413,22 @@ void DexedAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
                         float f = ((float) clip_val) / (float) 0x8000;
                         if( f > 1 ) f = 1;
                         if( f < -1 ) f = -1;
-                        sumbuf[j] += f;
+                        voiceBuffers[note][j] = f;
                         audiobuf.get()[j] = 0;
                     }
                 }
+            }
+
+            std::array<float*, MAX_ACTIVE_NOTES> voiceBufferPointers {};
+            for (int note = 0; note < MAX_ACTIVE_NOTES; ++note)
+                voiceBufferPointers[note] = voiceBuffers[note].data();
+            polyFilter.processBlock(voiceBufferPointers.data(), voiceNotes.data(),
+                                    carrierEnvelopes.data(), activeVoices.data(), N);
+            for (int note = 0; note < MAX_ACTIVE_NOTES; ++note) {
+                if (!activeVoices[note])
+                    continue;
+                for (int j = 0; j < N; ++j)
+                    sumbuf[j] += voiceBuffers[note][j];
             }
             
             int jmax = numSamples - i;
@@ -536,6 +564,7 @@ void DexedAudioProcessor::keydown(uint8_t channel, uint8_t pitch, uint8_t velo) 
     voices[note].keydown_seq = nextKeydownSeq++;
     // to avoid click, don't sync oscillators when voice stealing
     bool voice_steal = voices[note].dx7_note->isPlaying();
+    polyFilter.resetVoice(note);
     voices[note].dx7_note->init(activeProgram.getRawData(), pitch, velo, channel, &controllers);
     if ( activeProgram[IDs::oscKeySync.pos] && !voice_steal ) {
         voices[note].dx7_note->oscSync();
