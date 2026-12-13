@@ -141,7 +141,7 @@ OperatorEditor::OperatorEditor(DexedAudioProcessor &processor, int num) : proces
     sclLvlBrkPt->setExplicitFocusOrder(17);
     sclLvlBrkPt->setSliderStyle(juce::Slider::LinearHorizontal);
     sclLvlBrkPt->setTextBoxStyle(juce::Slider::NoTextBox, false, 80, 20);
-    sclLvlBrkPt->setBounds(178, 130, 54, 24);
+    sclLvlBrkPt->setBounds(167, 130, 72, 24);
     binder->addAndAttach(std::move(sclLvlBrkPt));
 
     auto sclRateScaling = std::make_unique<DXSlider>(IDs::rateScaling.op(num).name);
@@ -342,20 +342,20 @@ void OperatorEditor::paint(juce::Graphics& g) {
     bool state = opMode->getToggleState();
     auto drawLed = [&g](float lx, float ly, bool active) {
         g.setColour(Colour(0xff090a0c));
-        g.fillEllipse(lx - 1.0f, ly - 1.0f, 14.0f, 14.0f);
+        g.fillEllipse(lx - 3.0f, ly - 3.0f, 6.0f, 6.0f);
         if (active)
         {
-            g.setColour(Colour(0xffff9d00).withAlpha(0.4f));
-            g.fillEllipse(lx - 3.0f, ly - 3.0f, 18.0f, 18.0f);
+            g.setColour(Colour(0xffff9d00).withAlpha(0.25f));
+            g.fillEllipse(lx - 4.0f, ly - 4.0f, 8.0f, 8.0f);
             g.setColour(Colour(0xffffb733));
-            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.fillEllipse(lx - 2.0f, ly - 2.0f, 4.0f, 4.0f);
             g.setColour(Colours::white.withAlpha(0.8f));
-            g.fillEllipse(lx + 3.5f, ly + 3.5f, 3.0f, 3.0f);
+            g.fillEllipse(lx - 1.0f, ly - 1.0f, 1.5f, 1.5f);
         }
         else
         {
             g.setColour(Colour(0xff3a2408));
-            g.fillEllipse(lx + 1.5f, ly + 1.5f, 9.0f, 9.0f);
+            g.fillEllipse(lx - 2.0f, ly - 2.0f, 4.0f, 4.0f);
         }
     };
     drawLed(128.0f, 25.0f, state);

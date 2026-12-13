@@ -76,12 +76,16 @@ envelopeEditor = std::make_unique<EnvelopeEditorComponent>(*processor);
 frameComponent.addAndMakeVisible(envelopeEditor.get());
 envelopeEditor->setBounds(2, 1, 863, 435);
 envelopeEditor->setVisible(false);
+fxEditor = makeIroiFxPanel(*processor);
+frameComponent.addAndMakeVisible(fxEditor.get());
+fxEditor->setBounds(2, 1, 863, 435);
+fxEditor->setVisible(false);
     global.cartButton->onClick = [this]() { cartShow(); };
     global.parmButton->onClick = [this]() { parmShow(); };
     global.initButton->onClick = [this]() { initProgram(); };
     global.storeButton->onClick = [this]() { storeProgram(); };
  global.envButton->onClick = [this]() { toggleEnvView(); };
-       global.fxButton->onClick = [this]() { showIroiFx(); };
+       global.fxButton->onClick = [this]() { toggleFxView(); };
     global.wsButton->onClick = [this]() { showWaveshaper(); };
 
     rebuildProgramCombobox();
@@ -608,19 +612,22 @@ bool DexedAudioProcessorEditor::keyPressed(const KeyPress& key, Component* origi
 }
 
 void DexedAudioProcessorEditor::toggleEnvView() {
-showEnvelopes = !showEnvelopes;
-for (int i=0;i<6;i++)
-operators[i]->setVisible(!showEnvelopes);
-envelopeEditor->setVisible(showEnvelopes);
+    showEnvelopes = !showEnvelopes;
+    showFx = false;
+    for (int i = 0; i < 6; ++i)
+        operators[i]->setVisible(!showEnvelopes);
+    envelopeEditor->setVisible(showEnvelopes);
+    fxEditor->setVisible(false);
 }
 
-void DexedAudioProcessorEditor::showIroiFx()
+void DexedAudioProcessorEditor::toggleFxView()
 {
-    if (iroiFxWindow == nullptr)
-        iroiFxWindow = std::make_unique<IroiFxWindow>(*processor);
-
-    iroiFxWindow->setVisible(true);
-    iroiFxWindow->toFront(true);
+    showFx = !showFx;
+    showEnvelopes = false;
+    for (int i = 0; i < 6; ++i)
+        operators[i]->setVisible(!showFx);
+    envelopeEditor->setVisible(false);
+    fxEditor->setVisible(showFx);
 }
 
 void DexedAudioProcessorEditor::resetSize() {

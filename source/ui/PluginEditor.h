@@ -31,7 +31,6 @@
 #include "window/CartManager.h"
 #include "component/ParameterObserver.h"
 
-class IroiFxWindow;
 class WaveshaperWindow;
 
 //==============================================================================
@@ -45,7 +44,9 @@ class DexedAudioProcessorEditor  : public AudioProcessorEditor, public ComboBox:
     GlobalEditor global;
 std::unique_ptr<OperatorEditor> operators[6];
 std::unique_ptr<EnvelopeEditorComponent> envelopeEditor;
+std::unique_ptr<Component> fxEditor;
 bool showEnvelopes = false;
+bool showFx = false;
 Colour background;
 
     CartManager cartManager;
@@ -55,12 +56,11 @@ Colour background;
 
     SharedResourcePointer<DXLookNFeel> lookAndFeel;
     std::unique_ptr<juce::DialogWindow> dexedParameterDialog;
-    std::unique_ptr<IroiFxWindow> iroiFxWindow;
     std::unique_ptr<WaveshaperWindow> waveshaperWindow;
     std::unique_ptr<FileChooser> fileChooser;
     void resetSize();
-void toggleEnvView();
-    void showIroiFx();
+    void toggleEnvView();
+    void toggleFxView();
     void showWaveshaper();
     void applyCart(Cartridge cart, File file);
     void storeProgramShowDialog(Cartridge destSysex, File externalFile);

@@ -489,17 +489,17 @@ void GlobalEditor::paint(juce::Graphics& g) {
     // 9. LED fisici LFO Sync e Osc Sync
     auto drawLed = [&g](float lx, float ly, bool active) {
         g.setColour(Colour(0xff090a0c));
-        g.fillEllipse(lx + 1.0f, ly + 1.0f, 10.0f, 10.0f);
+        g.fillEllipse(lx + 2.0f, ly + 2.0f, 8.0f, 8.0f);
         if (active)
         {
-            g.setColour(Colour(0xff00ff66).withAlpha(0.18f));
-            g.fillEllipse(lx - 2.0f, ly - 2.0f, 16.0f, 16.0f);
+            g.setColour(Colour(0xff00ff66).withAlpha(0.2f));
+            g.fillEllipse(lx + 1.0f, ly + 1.0f, 10.0f, 10.0f);
             g.setColour(Colour(0xff00ff66).withAlpha(0.35f));
-            g.fillEllipse(lx, ly, 12.0f, 12.0f);
+            g.fillEllipse(lx + 2.0f, ly + 2.0f, 8.0f, 8.0f);
             g.setColour(Colour(0xff39ff14));
             g.fillEllipse(lx + 3.0f, ly + 3.0f, 6.0f, 6.0f);
             g.setColour(Colours::white.withAlpha(0.8f));
-            g.fillEllipse(lx + 4.0f, ly + 4.0f, 2.0f, 2.0f);
+            g.fillEllipse(lx + 4.5f, ly + 4.5f, 2.0f, 2.0f);
         }
         else
         {

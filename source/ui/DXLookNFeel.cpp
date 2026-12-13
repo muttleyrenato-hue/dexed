@@ -93,10 +93,10 @@ DXLookNFeel::DXLookNFeel() {
     // WARNING! If you modify the colour IDs here, please actualize the file ''DexedTheme.md'' 
     // in the subdirectory ``~/dexed/Documentation/``    
 
-    REG_COLOUR(TextButton::buttonColourId,Colour(0xFF0FC00F));
+    REG_COLOUR(TextButton::buttonColourId,Colour(0xFF3F3F3F));
     REG_COLOUR(TextButton::textColourOnId, Colours::white);
     REG_COLOUR(TextButton::textColourOffId, Colours::white);
-    REG_COLOUR(Slider::rotarySliderOutlineColourId,Colour(0xFF0FC00F));
+    REG_COLOUR(Slider::rotarySliderOutlineColourId,Colour(0xFF777777));
     REG_COLOUR(Slider::rotarySliderFillColourId,Colour(0xFFFFFFFF));
     REG_COLOUR(AlertWindow::backgroundColourId,lightBackground);
     REG_COLOUR(AlertWindow::textColourId, Colours::white);
@@ -373,7 +373,7 @@ void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMou
     auto key = bezel.reduced(2.0f);
     if (isOn || isButtonDown) key = key.translated(0.0f, 0.8f);
 
-    Colour keyCol = isOn ? Colour(0xff00a896) : Colour(0xff23272e);
+    Colour keyCol = isOn ? fillColour.brighter(0.35f) : Colour(0xff23272e);
     if (isMouseOverButton) keyCol = keyCol.brighter(0.15f);
 
     ColourGradient keyGrad(keyCol.brighter(0.22f), 0, key.getY(),
@@ -389,7 +389,7 @@ void DXLookNFeel::drawToggleButton(Graphics& g, ToggleButton& button, bool isMou
     float barW = key.getWidth() * 0.45f;
     float barH = 2.5f;
     Rectangle<float> bar(key.getCentreX() - barW * 0.5f, key.getCentreY() - barH * 0.5f, barW, barH);
-    g.setColour(isOn ? Colour(0xff7dffea) : Colour(0xff4a525e));
+    g.setColour(isOn ? Colour(0xffd0d0d0) : Colour(0xff4a4a4a));
     g.fillRoundedRectangle(bar, 1.0f);
 }
 
@@ -409,9 +409,9 @@ void DXLookNFeel::drawButtonBackground(Graphics &g, Button &button, const Colour
     if (isButtonDown) key = key.translated(0.0f, 1.0f);
 
     String txt = button.getButtonText().toUpperCase();
-    Colour baseCol = Colour(0xff009e96); // Turchese iconico DX7 (CART / INIT)
+    Colour baseCol = fillColour;
     if (txt.contains("PARM") || txt.contains("STORE"))
-        baseCol = Colour(0xff7c438a);    // Malva / Violetta DX7
+        baseCol = fillColour.brighter(0.25f);
     else if (txt.contains("OPT"))
         baseCol = Colour(0xff2b303a);    // Antracite per Options
 
@@ -481,7 +481,7 @@ void DXLookNFeel::positionComboBoxText(ComboBox& box, Label& label) {
     LookAndFeel_V4::positionComboBoxText(box, label);
 }
 
-Colour DXLookNFeel::fillColour = Colour(77,159,151);
+Colour DXLookNFeel::fillColour = Colour(0xff3f3f3f);
 Colour DXLookNFeel::lightBackground = Colour(78,72,63);
 Colour DXLookNFeel::background = Colour(60,50,47);
 Colour DXLookNFeel::roundBackground = Colour(58,52,48);

@@ -139,7 +139,7 @@ void AlgoDisplay::paint(Graphics &g) {
     g.fillPath(glare);
 
     // Riquadro LED per il numero algoritmo
-    g.setColour(Colour(0xff00a896));
+    g.setColour(DXLookNFeel::fillColour.brighter(0.35f));
     g.fillRoundedRectangle(2.0f, 3.0f, 20.0f, 15.0f, 2.0f);
     int algo = algoValue;
     g.setColour(Colours::white);

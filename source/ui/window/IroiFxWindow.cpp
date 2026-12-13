@@ -13,7 +13,7 @@ namespace
 {
     constexpr int controlHeight = 92;
     constexpr int columnWidth = 126;
-    const juce::Colour defaultKnobColour(0xff47b8a4);
+    const juce::Colour defaultKnobColour(0xff3f3f3f);
     const juce::Colour shiftKnobColour(0xffe34b4b);
     const juce::Colour mapKnobColour(0xff63cf78);
 
@@ -46,7 +46,7 @@ namespace
                 slider.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
                 slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
                 slider.setColour(juce::Slider::rotarySliderFillColourId, defaultKnobColour);
-                slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff4a535c));
+                slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff666666));
                 addAndMakeVisible(slider);
                 sliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
                     state, parameterId, slider);
@@ -92,7 +92,7 @@ namespace
         {
             button.setButtonText(title);
             button.setClickingTogglesState(true);
-            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff343b42));
+            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff353535));
             button.setColour(juce::TextButton::buttonOnColourId, activeColour);
             button.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
             button.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
@@ -127,7 +127,7 @@ namespace
         IroiActionControl(const juce::String& title, std::function<void()> action)
         {
             button.setButtonText(title);
-            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff087f78));
+            button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff555555));
             button.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
             button.onClick = std::move(action);
             addAndMakeVisible(button);
@@ -210,7 +210,7 @@ namespace
         explicit IroiFxSection(const juce::String& title)
         {
             heading.setText(title, juce::dontSendNotification);
-            heading.setColour(juce::Label::textColourId, juce::Colour(0xff66d6c1));
+            heading.setColour(juce::Label::textColourId, juce::Colour(0xffb8b8b8));
             heading.setFont(juce::Font(16.0f, juce::Font::bold));
             addAndMakeVisible(heading);
         }
@@ -262,7 +262,7 @@ namespace
             const auto bounds = getLocalBounds().toFloat();
             g.setColour(juce::Colour(0xff252b31));
             g.fillRoundedRectangle(bounds, 5.0f);
-            g.setColour(juce::Colour(0xff3d464f));
+            g.setColour(juce::Colour(0xff4a4a4a));
             g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
         }
 
@@ -550,6 +550,11 @@ namespace
         juce::Viewport viewport;
         std::unique_ptr<IroiV76Window> v76Window;
     };
+}
+
+std::unique_ptr<juce::Component> makeIroiFxPanel(DexedAudioProcessor& processor)
+{
+    return std::make_unique<IroiFxPanel>(processor);
 }
 
 IroiFxWindow::IroiFxWindow(DexedAudioProcessor& processor)
